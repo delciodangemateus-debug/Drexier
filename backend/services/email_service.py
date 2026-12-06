@@ -2860,11 +2860,18 @@ async def send_ai_booking_reminder(user_id: int, request_id: int) -> Dict[str, A
             (req["contact_id"],),
         )
 
+    scheduled_at_dt = _parse_utc_datetime(req["scheduled_at"])
+    days_remaining = None
+    if scheduled_at_dt is not None:
+        now_local = datetime.now(BUSINESS_TIMEZONE).date()
+        sched_local = scheduled_at_dt.astimezone(BUSINESS_TIMEZONE).date()
+        days_remaining = (sched_local - now_local).days
+
     return {
         "ok": True,
         "channel": "email",
         "reply_text": reply_text,
-        "scheduled_at": scheduled_at.isoformat(),
+        "scheduled_at": scheduled_at_dt.isoformat() if scheduled_at_dt else None,
         "days_remaining": days_remaining,
     }
 

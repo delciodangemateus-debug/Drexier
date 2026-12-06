@@ -242,45 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==========================================================
-  // MESSAGES INBOX SEARCH & FILTERS
-  // ==========================================================
-  const searchInput = $("#contacts-search-input");
-  searchInput?.addEventListener("input", debounce(() => {
-    contactsSearchQuery = searchInput.value.trim();
-    renderContactsList(contactsCache);
-  }, 200));
-
-  $$(".inbox-filter-pill").forEach(pill => {
-    pill.addEventListener("click", () => {
-      $$(".inbox-filter-pill").forEach(p => p.classList.remove("active"));
-      pill.classList.add("active");
-      activeContactsFilter = pill.dataset.filter || "all";
-      renderContactsList(contactsCache);
-    });
-  });
-
-  // ==========================================================
-  // HUMAN TAKEOVER TOGGLE
-  // ==========================================================
-  const takeoverBtn = $("#btn-toggle-takeover");
-  takeoverBtn?.addEventListener("click", () => {
-    humanTakeoverActive = !humanTakeoverActive;
-    if (humanTakeoverActive) {
-      takeoverBtn.textContent = "Devolver à IA";
-      takeoverBtn.className = "btn primary small";
-      showNotice("Assumiu o atendimento deste cliente. A IA não interferirá enquanto responder manualmente.");
-    } else {
-      takeoverBtn.textContent = "Assumir Atendimento";
-      takeoverBtn.className = "btn outline small";
-      showNotice("Atendimento devolvido à IA Drexier. Respostas automáticas reativadas.");
-    }
-    const pMode = $("#profile-handover-mode");
-    if (pMode) {
-      pMode.textContent = humanTakeoverActive ? "Operador Humano (Pausado para IA)" : "Automático (IA Drexier)";
-    }
-  });
-
-  // ==========================================================
   // AGENT STUDIO SUBTABS CONTROLLER
   // ==========================================================
   $$(".agent-studio-subtab").forEach(tab => {
@@ -1198,6 +1159,25 @@ const pageMeta = {
   settings: ["Configurações", "Personalize a sua conta e o agente"]
 };
 
+window.addEventListener("drexier:languagechange", () => {
+  const meta = pageMeta[activePage] || ["", ""];
+  const tr = window.t || ((x) => x);
+  if ($("#page-title")) $("#page-title").textContent = tr(meta[0]);
+  if ($("#page-subtitle")) $("#page-subtitle").textContent = tr(meta[1]);
+  if (contactsCache && contactsCache.length) {
+    renderContactsList(contactsCache);
+  }
+  if (selectedContact && conversationMessagesCache[selectedContact]) {
+    const conv = $("#conversation");
+    if (conv) buildConversationDOM(conv, conversationMessagesCache[selectedContact], selectedContact, false);
+  } else if ($("#conversation")) {
+    resetConversationCanvas();
+  }
+  if (dashboardCacheData) {
+    renderDashboardData(dashboardCacheData);
+  }
+});
+
 let currentNavSeq = 0;
 
 async function navigate(page) {
@@ -1218,9 +1198,9 @@ async function navigate(page) {
       if (dashboardCacheData) renderDashboardData(dashboardCacheData);
       Promise.allSettled([loadDashboard(), loadBillingStatus()]).catch(() => {});
     } else if (page === "messages") {
-      if (!selectedContact) {
-        $("#messages-chat-view")?.classList.add("hidden");
-        $("#messages-inbox-view")?.classList.remove("hidden");
+      if (!selectedContact && window.innerWidth <= 860) {
+        $("#messages-canvas-col")?.classList.remove("active");
+        $("#messages-inbox-col")?.classList.remove("hidden");
       }
       if (contactsCache && contactsCache.length) {
         renderContactsList(contactsCache);
@@ -1692,8 +1672,6 @@ async function openImportantConversation(contactId) {
   }
 
   await openConversation(id);
-  $("#messages-inbox-col")?.classList.remove("hidden");
-  $("#messages-canvas-col")?.classList.remove("active");
 }
 
 function expandMetricCard(title, value, description) {
@@ -2076,8 +2054,6 @@ async function openBookingConversation(contactId) {
   }
 
   await openConversation(id);
-  $("#messages-inbox-col")?.classList.remove("hidden");
-  $("#messages-canvas-col")?.classList.remove("active");
 }
 
 function closeBookingsModal() {
@@ -2325,54 +2301,157 @@ function renderPendingModalList(requests) {
   });
 }
 
-/* Mensagens */
+/* Mensagens (V2 Minimalista, Rápida & Dinâmica) */
 let contactsCache = [];
-
 let activeContactsFilter = "all";
 let contactsSearchQuery = "";
 let humanTakeoverActive = false;
+let conversationFetchSeq = 0;
 
-function renderContactsList(contacts) {
-  const list = $("#contacts-list");
-  if (!list) return;
+function formatMsgShortTime(raw) {
+  if (!raw) return "";
+  const d = new Date(String(raw).replace(" ", "T"));
+  if (Number.isNaN(d.getTime())) return String(raw).slice(11, 16) || String(raw);
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
 
-  if (!contacts || !contacts.length) {
-    list.innerHTML = "";
-    list.className = "contact-card-grid empty";
-    list.textContent = "Ainda não existem conversas registadas. Quando um cliente enviar um e-mail, ele aparecerá aqui.";
-    return;
+function formatMsgDayDivider(raw) {
+  if (!raw) return "";
+  const d = new Date(String(raw).replace(" ", "T"));
+  if (Number.isNaN(d.getTime())) return String(raw).slice(0, 10);
+  const tr = window.t || ((s) => s);
+  const now = new Date();
+  const todayStr = now.toDateString();
+  const yest = new Date(now);
+  yest.setDate(now.getDate() - 1);
+  if (d.toDateString() === todayStr) return tr("Hoje");
+  if (d.toDateString() === yest.toDateString()) return tr("Ontem");
+  const lang = window.DrexierI18n?.getLanguage?.() === "en" ? "en-US" : "pt-PT";
+  return d.toLocaleDateString(lang, { day: "2-digit", month: "short", year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined });
+}
+
+function formatContactTime(raw) {
+  if (!raw) return "";
+  const d = new Date(String(raw).replace(" ", "T"));
+  if (Number.isNaN(d.getTime())) return "";
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) {
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
-  list.className = "contact-card-grid";
-  if (contacts.length && activePage !== "messages" && contacts.some(c => c.last_message)) {
-    $("#nav-messages-dot")?.classList.remove("hidden");
-  }
+  return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
+}
 
-  let filtered = contacts;
+function getFilteredContacts(contacts) {
+  let filtered = contacts || [];
   if (contactsSearchQuery) {
     const q = contactsSearchQuery.toLowerCase();
-    filtered = filtered.filter(c => 
-      (c.name && c.name.toLowerCase().includes(q)) || 
+    filtered = filtered.filter(c =>
+      (c.name && c.name.toLowerCase().includes(q)) ||
       (c.contact_key && c.contact_key.toLowerCase().includes(q)) ||
       (c.last_message && c.last_message.toLowerCase().includes(q))
     );
   }
-
   if (activeContactsFilter === "unread") {
     filtered = filtered.filter(c => c.last_message && !c.last_message_by_owner);
   }
+  return filtered;
+}
 
+function updateInboxCounts(contacts) {
+  const allEl = $("#inbox-count-all");
+  const unreadEl = $("#inbox-count-unread");
+  const total = (contacts || []).length;
+  const unread = (contacts || []).filter(c => c.last_message && !c.last_message_by_owner).length;
+  if (allEl) allEl.textContent = String(total);
+  if (unreadEl) unreadEl.textContent = String(unread);
+}
+
+function resetConversationCanvas() {
+  const tr = window.t || ((s) => s);
+  selectedContact = null;
+  const conv = $("#conversation");
+  if (conv) {
+    conv.className = "conversation msg-thread-v2 empty";
+    conv.textContent = tr("Selecione uma conversa ao lado para visualizar o histórico de mensagens.");
+  }
+  const title = $("#conversation-title");
+  if (title) title.textContent = tr("Selecione um cliente");
+  const sub = $("#conversation-subtitle");
+  if (sub) {
+    sub.textContent = tr("Gmail Oficial");
+    sub.dataset.copyValue = "";
+  }
+  const avatar = $("#conversation-avatar");
+  if (avatar) avatar.classList.add("hidden");
+  const delBtn = $("#btn-delete-conversation");
+  if (delBtn) {
+    delBtn.classList.add("hidden");
+    delBtn.classList.remove("confirming");
+    const span = delBtn.querySelector("span");
+    if (span) span.textContent = tr("Eliminar");
+  }
+  $("#btn-scroll-bottom")?.classList.add("hidden");
+  $$(".contact-card-item.active").forEach(el => el.classList.remove("active"));
+}
+
+async function deleteContactConversation(contactId) {
+  const tr = window.t || ((s) => s);
+  const prevContacts = contactsCache.slice();
+  const wasSelected = selectedContact === contactId;
+  contactsCache = contactsCache.filter(c => c.id !== contactId);
+  delete conversationMessagesCache[contactId];
+  if (wasSelected) {
+    resetConversationCanvas();
+    if (window.innerWidth <= 860) {
+      $("#messages-canvas-col")?.classList.remove("active");
+      $("#messages-inbox-col")?.classList.remove("hidden");
+    }
+  }
+  renderContactsList(contactsCache);
+
+  try {
+    await api(`/api/contacts/${contactId}`, { method: "DELETE" });
+    showNotice(tr("Conversa eliminada com sucesso."));
+    loadDashboard().catch(() => {});
+  } catch (err) {
+    contactsCache = prevContacts;
+    renderContactsList(contactsCache);
+    showNotice(err.message, true);
+  }
+}
+
+function renderContactsList(contacts) {
+  const tr = window.t || ((s) => s);
+  const list = $("#contacts-list");
+  if (!list) return;
+
+  updateInboxCounts(contacts);
+
+  if (!contacts || !contacts.length) {
+    list.innerHTML = "";
+    list.className = "contact-card-grid msg-list-v2 empty";
+    list.textContent = tr("Ainda não existem conversas registadas. Quando um cliente enviar um e-mail, ele aparecerá aqui.");
+    return;
+  }
+  list.className = "contact-card-grid msg-list-v2";
+  if (contacts.length && activePage !== "messages" && contacts.some(c => c.last_message)) {
+    $("#nav-messages-dot")?.classList.remove("hidden");
+  }
+
+  const filtered = getFilteredContacts(contacts);
   if (!filtered.length) {
-    list.innerHTML = `<div class="empty" style="padding:20px; font-size:13px; color:var(--text-tertiary);">Nenhuma conversa encontrada para "${escapeHtml(contactsSearchQuery)}".</div>`;
+    list.innerHTML = `<div class="empty" style="padding:24px 16px; text-align:center; font-size:13px; color:var(--text-tertiary);">${escapeHtml(tr("Nenhuma conversa encontrada."))}</div>`;
     return;
   }
 
   const fragment = document.createDocumentFragment();
   filtered.forEach(c => {
+    const isUnread = Boolean(c.last_message && !c.last_message_by_owner);
     const card = document.createElement("article");
     card.className = "contact-card-item";
-    if (selectedContact === c.id) {
-      card.classList.add("active");
-    }
+    card.dataset.contactId = String(c.id);
+    if (selectedContact === c.id) card.classList.add("active");
+    if (isUnread) card.classList.add("is-unread");
 
     const initial = (c.name || c.contact_key || "C").trim()[0]?.toUpperCase() || "C";
     const avatar = document.createElement("div");
@@ -2382,36 +2461,51 @@ function renderContactsList(contacts) {
     const info = document.createElement("div");
     info.className = "contact-card-info";
 
-    const hasEmail = c.contact_key.includes("@");
+    const nameRow = document.createElement("div");
+    nameRow.className = "contact-card-name-row";
+
     const name = document.createElement("div");
     name.className = "contact-card-name";
     name.textContent = c.name || c.contact_key;
 
-    const channelBadge = document.createElement("span");
-    if (hasEmail) {
-      channelBadge.className = "contact-channel-badge email";
-      channelBadge.textContent = "Gmail";
-    } else {
-      channelBadge.className = "contact-channel-badge";
-      channelBadge.textContent = "Sem e-mail";
-    }
-    name.appendChild(channelBadge);
+    const time = document.createElement("span");
+    time.className = "contact-card-time";
+    time.textContent = formatContactTime(c.last_message_at || c.updated_at || c.created_at) || (c.contact_key.includes("@") ? "Gmail" : "");
 
-    const email = document.createElement("div");
-    email.className = "contact-card-meta";
-    email.textContent = c.contact_key;
+    nameRow.append(name, time);
 
     const lastMsg = document.createElement("div");
     lastMsg.className = "contact-card-last-msg";
-    lastMsg.textContent = c.last_message ? (c.last_message.slice(0, 85) + (c.last_message.length > 85 ? "..." : "")) : "Sem mensagens ainda";
+    lastMsg.textContent = c.last_message
+      ? c.last_message.replace(/\s+/g, " ").trim()
+      : (c.contact_key || tr("Sem mensagens ainda"));
 
-    info.append(name, email, lastMsg);
+    info.append(nameRow, lastMsg);
 
-    const arrow = document.createElement("div");
-    arrow.className = "contact-card-arrow";
-    arrow.textContent = "›";
+    const quickDel = document.createElement("button");
+    quickDel.type = "button";
+    quickDel.className = "contact-card-quick-del";
+    quickDel.title = tr("Eliminar conversa");
+    quickDel.setAttribute("aria-label", tr("Eliminar conversa"));
+    quickDel.innerHTML = '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+    let confirmTimer = null;
+    quickDel.onclick = (ev) => {
+      ev.stopPropagation();
+      if (!quickDel.classList.contains("confirming")) {
+        quickDel.classList.add("confirming");
+        quickDel.textContent = tr("Confirmar?");
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(() => {
+          quickDel.classList.remove("confirming");
+          quickDel.innerHTML = '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+        }, 3000);
+        return;
+      }
+      clearTimeout(confirmTimer);
+      deleteContactConversation(c.id);
+    };
 
-    card.append(avatar, info, arrow);
+    card.append(avatar, info, quickDel);
     card.tabIndex = 0;
     card.setAttribute("role", "button");
     card.onclick = () => openConversation(c.id);
@@ -2419,6 +2513,12 @@ function renderContactsList(contacts) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         openConversation(c.id);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        card.nextElementSibling?.focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        card.previousElementSibling?.focus();
       }
     };
     fragment.append(card);
@@ -2435,52 +2535,127 @@ async function loadContacts(keepChatOpen = true) {
 
 $("#refresh-contacts")?.addEventListener("click", () => loadContacts(true).catch(e => showNotice(e.message, true)));
 
+// Search, filters & takeover listeners
+(() => {
+  const searchInput = $("#contacts-search-input");
+  const clearSearchBtn = $("#btn-clear-contacts-search");
+  searchInput?.addEventListener("input", () => {
+    contactsSearchQuery = searchInput.value.trim();
+    clearSearchBtn?.classList.toggle("hidden", !contactsSearchQuery);
+    renderContactsList(contactsCache);
+  });
+  clearSearchBtn?.addEventListener("click", () => {
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.focus();
+    }
+    contactsSearchQuery = "";
+    clearSearchBtn.classList.add("hidden");
+    renderContactsList(contactsCache);
+  });
+
+  $$(".inbox-filter-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      $$(".inbox-filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      activeContactsFilter = pill.dataset.filter || "all";
+      renderContactsList(contactsCache);
+    });
+  });
+
+  const takeoverBtn = $("#btn-toggle-takeover");
+  takeoverBtn?.addEventListener("click", () => {
+    const tr = window.t || ((s) => s);
+    humanTakeoverActive = !humanTakeoverActive;
+    const liveDot = $("#live-status-dot");
+    const liveBar = $("#conversation-live-status");
+    const liveText = $("#live-status-text");
+    if (humanTakeoverActive) {
+      takeoverBtn.textContent = tr("Devolver à IA");
+      takeoverBtn.className = "btn primary small msg-action-btn";
+      if (liveDot) liveDot.className = "live-pulse-dot paused";
+      if (liveBar) liveBar.classList.add("paused");
+      if (liveText) liveText.textContent = tr("Modo manual ativo · A IA não responderá automaticamente");
+      showNotice(tr("Assumiu o atendimento deste cliente. A IA não interferirá enquanto responder manualmente."));
+    } else {
+      takeoverBtn.textContent = tr("Assumir Atendimento");
+      takeoverBtn.className = "btn outline small msg-action-btn";
+      if (liveDot) liveDot.className = "live-pulse-dot";
+      if (liveBar) liveBar.classList.remove("paused");
+      if (liveText) liveText.textContent = tr("Atendimento oficial por e-mail ativo");
+      showNotice(tr("Atendimento devolvido à IA Drexier. Respostas automáticas reativadas."));
+    }
+  });
+})();
+
 async function openConversation(id) {
+  const tr = window.t || ((s) => s);
   selectedContact = id;
   const c = contactsCache.find(x => x.id === id);
-  const hasEmail = c && c.contact_key.includes("@");
 
-  // Destacar o card selecionado na lista
-  $$(".contact-card-item").forEach(el => el.classList.remove("active"));
-  renderContactsList(contactsCache);
+  // Destacar instantaneamente sem reconstruir a lista
+  $$(".contact-card-item").forEach(el => {
+    const isMatch = Number(el.dataset.contactId) === id;
+    el.classList.toggle("active", isMatch);
+    if (isMatch) el.classList.remove("is-unread");
+  });
 
-  $("#conversation-title").textContent = c ? (c.name || c.contact_key) : "Conversa";
-  $("#conversation-subtitle").textContent = c ? (hasEmail ? `Gmail Oficial: ${c.contact_key}` : `Sem e-mail: ${c.contact_key}`) : "";
-  $("#btn-delete-conversation")?.classList.remove("hidden");
+  const titleEl = $("#conversation-title");
+  if (titleEl) titleEl.textContent = c ? (c.name || c.contact_key) : tr("Conversa");
 
-  // Atualizar Coluna 3: Perfil do Cliente
-  const pName = $("#profile-client-name");
-  const pKey = $("#profile-client-key");
-  const pStatus = $("#profile-client-status");
-  const pInterest = $("#profile-client-interest");
-  const pMode = $("#profile-handover-mode");
-
-  if (pName) pName.textContent = c ? (c.name || "Cliente Comercial") : "-";
-  if (pKey) pKey.textContent = c ? c.contact_key : "-";
-  if (pStatus) {
-    pStatus.textContent = c?.last_message ? "Em atendimento ativo" : "Contacto iniciado";
+  const subEl = $("#conversation-subtitle");
+  if (subEl) {
+    subEl.textContent = c ? c.contact_key : tr("Gmail Oficial");
+    subEl.dataset.copyValue = c ? c.contact_key : "";
   }
-  if (pInterest) {
-    pInterest.textContent = c?.last_message ? "Interesse em produtos / informações" : "Aguardando interação inicial";
+
+  const avatarEl = $("#conversation-avatar");
+  if (avatarEl) {
+    avatarEl.textContent = (c?.name || c?.contact_key || "C").trim()[0]?.toUpperCase() || "C";
+    avatarEl.classList.remove("hidden");
   }
-  if (pMode) {
-    pMode.textContent = humanTakeoverActive ? "Operador Humano (Pausado para IA)" : "Automático (IA Drexier)";
+
+  const delBtn = $("#btn-delete-conversation");
+  if (delBtn) {
+    delBtn.classList.remove("hidden", "confirming");
+    const span = delBtn.querySelector("span");
+    if (span) span.textContent = tr("Eliminar");
+  }
+
+  if (window.innerWidth <= 860) {
+    $("#messages-inbox-col")?.classList.add("hidden");
+    $("#messages-canvas-col")?.classList.add("active");
   }
 
   await renderConversationMessages(id, true);
 }
 
 function buildConversationDOM(el, msgs, id, autoScroll) {
+  const tr = window.t || ((s) => s);
   el.innerHTML = "";
-  el.className = "conversation";
+  el.className = "conversation msg-thread-v2";
 
   if (!msgs.length) {
-    el.className = "conversation empty";
-    el.textContent = "Sem mensagens nesta conversa.";
+    el.className = "conversation msg-thread-v2 empty";
+    el.textContent = tr("Sem mensagens nesta conversa.");
     return;
   }
 
+  const fragment = document.createDocumentFragment();
+  let lastDay = "";
+
   msgs.forEach(m => {
+    const dayLabel = formatMsgDayDivider(m.created_at);
+    if (dayLabel && dayLabel !== lastDay) {
+      lastDay = dayLabel;
+      const divider = document.createElement("div");
+      divider.className = "msg-date-divider";
+      const span = document.createElement("span");
+      span.textContent = dayLabel;
+      divider.append(span);
+      fragment.append(divider);
+    }
+
     const b = document.createElement("div");
     b.className = `bubble ${m.sender}`;
 
@@ -2492,108 +2667,193 @@ function buildConversationDOM(el, msgs, id, autoScroll) {
     footer.className = "bubble-footer";
 
     const time = document.createElement("small");
-    const senderLabel = m.sender === "customer" ? "Cliente" : m.sender === "agent" ? "IA Drexier" : "Proprietário (Você)";
-    time.textContent = `${senderLabel} · ${m.created_at || ""}`;
+    const senderLabel = m.sender === "customer"
+      ? tr("Cliente")
+      : m.sender === "agent"
+        ? tr("IA Drexier")
+        : tr("Proprietário (Você)");
+    const shortTime = formatMsgShortTime(m.created_at);
+    time.textContent = shortTime ? `${senderLabel} · ${shortTime}` : senderLabel;
     footer.append(time);
 
-    // Validação da mensagem: se foi validada com IA ou escrita normal, exibe a tag "✓ Validado"
     const isValidated = (m.sender === "agent" || m.sender === "owner") && /confirmad|validad|agendad|reserva|sucesso/i.test(m.content);
     if (isValidated) {
       const vBadge = document.createElement("span");
       vBadge.className = "badge-validated-pill";
-      vBadge.textContent = "✓ Validado";
+      vBadge.textContent = tr("✓ Validado");
       footer.append(vBadge);
     }
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "btn-delete-msg";
-    delBtn.title = "Eliminar esta mensagem";
-    delBtn.innerHTML = '<svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+    delBtn.title = tr("Eliminar esta mensagem");
+    delBtn.innerHTML = '<svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+    let msgConfirmTimer = null;
     delBtn.onclick = async (ev) => {
       ev.stopPropagation();
-      if (!confirm("Tem a certeza de que deseja eliminar esta mensagem?")) return;
+      if (!delBtn.classList.contains("confirming")) {
+        delBtn.classList.add("confirming");
+        delBtn.textContent = tr("Confirmar?");
+        clearTimeout(msgConfirmTimer);
+        msgConfirmTimer = setTimeout(() => {
+          delBtn.classList.remove("confirming");
+          delBtn.innerHTML = '<svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+        }, 3000);
+        return;
+      }
+      clearTimeout(msgConfirmTimer);
+      b.style.opacity = "0.4";
       try {
         await api(`/api/messages/${m.id}`, { method: "DELETE" });
-        showNotice("Mensagem eliminada com sucesso.");
-        delete conversationMessagesCache[id];
-        await renderConversationMessages(id, false);
-        await loadContacts(true);
+        showNotice(tr("Mensagem eliminada com sucesso."));
+        conversationMessagesCache[id] = (conversationMessagesCache[id] || []).filter(x => x.id !== m.id);
+        buildConversationDOM(el, conversationMessagesCache[id], id, false);
+        loadContacts(true).catch(() => {});
       } catch (err) {
+        b.style.opacity = "1";
         showNotice(err.message, true);
       }
     };
     footer.append(delBtn);
 
     b.append(footer);
-    el.append(b);
+    fragment.append(b);
   });
+
+  el.append(fragment);
 
   if (autoScroll) {
     el.scrollTop = el.scrollHeight;
   }
+  updateScrollBottomBtn();
+}
+
+function updateScrollBottomBtn() {
+  const el = $("#conversation");
+  const btn = $("#btn-scroll-bottom");
+  if (!el || !btn) return;
+  const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+  btn.classList.toggle("hidden", distFromBottom < 140);
 }
 
 async function renderConversationMessages(id, autoScroll = true) {
   const el = $("#conversation");
   if (!el) return;
+  const tr = window.t || ((s) => s);
+  const fetchSeq = ++conversationFetchSeq;
 
-  // Renderização instantânea se já estiver em cache na sessão
-  if (conversationMessagesCache[id] && conversationMessagesCache[id].length) {
+  if (conversationMessagesCache[id]) {
     buildConversationDOM(el, conversationMessagesCache[id], id, autoScroll);
   } else {
-    el.innerHTML = '<div class="conversation empty" style="padding:24px;"><span class="pulse-indicator" style="display:inline-block; margin-right:8px;"></span>A carregar histórico...</div>';
+    el.className = "conversation msg-thread-v2 empty";
+    el.innerHTML = `<span class="pulse-indicator" style="display:inline-block; margin-right:8px;"></span>${escapeHtml(tr("A carregar histórico..."))}`;
   }
 
   try {
     const msgs = await api(`/api/contacts/${id}/messages`);
+    if (fetchSeq !== conversationFetchSeq || selectedContact !== id) return;
+    const prevJson = JSON.stringify(conversationMessagesCache[id] || []);
+    const nextJson = JSON.stringify(msgs || []);
     conversationMessagesCache[id] = msgs;
-    buildConversationDOM(el, msgs, id, autoScroll);
+    if (prevJson !== nextJson) {
+      buildConversationDOM(el, msgs, id, autoScroll);
+    }
   } catch (err) {
+    if (fetchSeq !== conversationFetchSeq) return;
     if (!conversationMessagesCache[id]) {
-      el.className = "conversation empty";
+      el.className = "conversation msg-thread-v2 empty";
       el.textContent = getGenericErrorMessage();
     }
   }
 }
 
-// Botão para voltar da conversa actual e regressar à lista de clientes
+// Botão para voltar da conversa actual e regressar à lista de clientes (mobile)
 $("#btn-back-to-inbox")?.addEventListener("click", () => {
-  selectedContact = null;
-  const conv = $("#conversation");
-  if (conv) {
-    conv.className = "conversation empty";
-    conv.textContent = "Selecione uma conversa ao lado para visualizar o histórico de mensagens.";
-  }
-  const title = $("#conversation-title");
-  if (title) title.textContent = "Selecione um cliente";
-  const sub = $("#conversation-subtitle");
-  if (sub) sub.textContent = "Gmail Oficial";
-  $$(".contact-card.active").forEach(c => c.classList.remove("active"));
-
-  // Em ecrãs móveis/responsivos, esconde a coluna de chat e mostra a lista de contactos
+  resetConversationCanvas();
   $("#messages-canvas-col")?.classList.remove("active");
   $("#messages-inbox-col")?.classList.remove("hidden");
-  loadContacts(false);
+  loadContacts(false).catch(() => {});
+});
+
+// Copiar e-mail do contacto ao clicar no subtítulo
+$("#conversation-subtitle")?.addEventListener("click", async (e) => {
+  const val = e.currentTarget.dataset.copyValue;
+  if (!val) return;
+  const tr = window.t || ((s) => s);
+  try {
+    await navigator.clipboard.writeText(val);
+    showNotice(`${tr("Copiado")}: ${val}`);
+  } catch {
+    // ignore
+  }
+});
+
+// Scroll-to-bottom listener & button
+$("#conversation")?.addEventListener("scroll", updateScrollBottomBtn);
+$("#btn-scroll-bottom")?.addEventListener("click", () => {
+  const el = $("#conversation");
+  if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+});
+
+// Auto-resize composer + Ctrl/Cmd+Enter para enviar
+const ownerReplyInputEl = $("#owner-reply-input");
+ownerReplyInputEl?.addEventListener("input", () => {
+  ownerReplyInputEl.style.height = "auto";
+  ownerReplyInputEl.style.height = Math.min(ownerReplyInputEl.scrollHeight, 140) + "px";
+});
+ownerReplyInputEl?.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    $("#owner-reply-form")?.requestSubmit();
+  }
+});
+
+// Atalhos de teclado rápidos na aba Mensagens ("/" para pesquisar, "Escape" para limpar)
+document.addEventListener("keydown", (e) => {
+  if (activePage !== "messages") return;
+  const tag = document.activeElement?.tagName;
+  const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  if (e.key === "/" && !isTyping) {
+    e.preventDefault();
+    $("#contacts-search-input")?.focus();
+  } else if (e.key === "Escape" && document.activeElement === $("#contacts-search-input")) {
+    const inp = $("#contacts-search-input");
+    if (inp && inp.value) {
+      inp.value = "";
+      contactsSearchQuery = "";
+      $("#btn-clear-contacts-search")?.classList.add("hidden");
+      renderContactsList(contactsCache);
+    } else {
+      inp?.blur();
+    }
+  } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && document.activeElement === $("#contacts-search-input")) {
+    const firstCard = $("#contacts-list .contact-card-item");
+    if (firstCard) {
+      e.preventDefault();
+      firstCard.focus();
+    }
+  }
 });
 
 // Envio de resposta oficial direta do proprietário por e-mail
 $("#owner-reply-form")?.addEventListener("submit", async e => {
   e.preventDefault();
   if (!paywallCheck()) return;
+  const tr = window.t || ((s) => s);
   if (!selectedContact) {
-    showNotice("Selecione um cliente primeiro.", true);
+    showNotice(tr("Selecione um cliente primeiro."), true);
     return;
   }
   const input = $("#owner-reply-input");
   const msg = input.value.trim();
   if (!msg) return;
 
-  const c = contactsCache.find(x => x.id === selectedContact);
   const btn = $("#btn-send-owner-reply");
-  const originalText = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = "A enviar por e-mail...";
+  const btnSpan = btn?.querySelector("span");
+  const originalText = btnSpan ? btnSpan.textContent : btn?.textContent;
+  if (btn) btn.disabled = true;
+  if (btnSpan) btnSpan.textContent = tr("A enviar...");
 
   try {
     const res = await api(`/api/contacts/${selectedContact}/reply`, {
@@ -2601,33 +2861,39 @@ $("#owner-reply-form")?.addEventListener("submit", async e => {
       body: JSON.stringify({ message: msg })
     });
     input.value = "";
-    showNotice(res.detail || "Resposta oficial entregue com sucesso no e-mail do cliente!");
+    input.style.height = "auto";
+    showNotice(res.detail || tr("Resposta oficial entregue com sucesso no e-mail do cliente!"));
     await renderConversationMessages(selectedContact, true);
-    await loadContacts(true);
+    loadContacts(true).catch(() => {});
   } catch (err) {
     showNotice(err.message, true);
   } finally {
-    btn.disabled = false;
-    btn.textContent = originalText;
+    if (btn) btn.disabled = false;
+    if (btnSpan && originalText) btnSpan.textContent = originalText;
   }
 });
 
-$("#btn-delete-conversation")?.addEventListener("click", async () => {
+// Eliminar conversa completa (confirmação rápida inline de 2 cliques)
+let deleteConvConfirmTimer = null;
+$("#btn-delete-conversation")?.addEventListener("click", async (e) => {
   if (!selectedContact) return;
-  const c = contactsCache.find(x => x.id === selectedContact);
-  const name = c ? (c.name || c.contact_key) : "este cliente";
-  if (!confirm(`Tem a certeza de que deseja eliminar todas as mensagens e o histórico de ${name}?`)) return;
-  try {
-    await api(`/api/contacts/${selectedContact}`, { method: "DELETE" });
-    showNotice("Conversa eliminada com sucesso.");
-    selectedContact = null;
-    $("#messages-chat-view")?.classList.add("hidden");
-    $("#messages-inbox-view")?.classList.remove("hidden");
-    await loadContacts(false);
-    await loadDashboard();
-  } catch (err) {
-    showNotice(err.message, true);
+  const tr = window.t || ((s) => s);
+  const btn = e.currentTarget;
+  const span = btn.querySelector("span");
+  if (!btn.classList.contains("confirming")) {
+    btn.classList.add("confirming");
+    if (span) span.textContent = tr("Confirmar?");
+    clearTimeout(deleteConvConfirmTimer);
+    deleteConvConfirmTimer = setTimeout(() => {
+      btn.classList.remove("confirming");
+      if (span) span.textContent = tr("Eliminar");
+    }, 3000);
+    return;
   }
+  clearTimeout(deleteConvConfirmTimer);
+  btn.classList.remove("confirming");
+  if (span) span.textContent = tr("Eliminar");
+  await deleteContactConversation(selectedContact);
 });
 
 // Suporte retrocompatível se existir algum formulário residual de conversão
@@ -5387,14 +5653,18 @@ $("#btn-email-reconnect-disconnect")?.addEventListener("click", () => {
 // Sincronização manual de e-mails
 async function handleEmailSync(triggerBtn) {
   if (!paywallCheck()) return;
+  const tr = window.t || ((s) => s);
+  const labelSpan = triggerBtn?.querySelector("span");
   if (triggerBtn) {
     triggerBtn.disabled = true;
-    triggerBtn.textContent = "A sincronizar...";
+    triggerBtn.classList.add("is-syncing");
+    if (labelSpan) labelSpan.textContent = tr("A sincronizar...");
+    else triggerBtn.textContent = tr("A sincronizar...");
   }
   setAgentStatus("responding");
   try {
     const res = await api("/api/email/sync", { method: "POST" });
-    showNotice(res.message || "Sincronização concluída com sucesso!");
+    showNotice(res.message || tr("Sincronização concluída com sucesso!"));
     await loadEmailStatus();
     if (activePage === "messages") {
       await loadContacts();
@@ -5404,13 +5674,16 @@ async function handleEmailSync(triggerBtn) {
   } finally {
     if (triggerBtn) {
       triggerBtn.disabled = false;
-      triggerBtn.textContent = triggerBtn.id === "btn-sync-emails-messages" ? "Sincronizar E-mails" : "Sincronizar E-mails Agora";
+      triggerBtn.classList.remove("is-syncing");
+      const defaultLabel = triggerBtn.id === "btn-sync-emails-messages" ? tr("Sincronizar E-mails") : tr("Sincronizar E-mails Agora");
+      if (labelSpan) labelSpan.textContent = defaultLabel;
+      else triggerBtn.textContent = defaultLabel;
     }
   }
 }
 
-$("#btn-email-sync")?.addEventListener("click", (e) => handleEmailSync(e.target));
-$("#btn-sync-emails-messages")?.addEventListener("click", (e) => handleEmailSync(e.target));
+$("#btn-email-sync")?.addEventListener("click", (e) => handleEmailSync(e.currentTarget));
+$("#btn-sync-emails-messages")?.addEventListener("click", (e) => handleEmailSync(e.currentTarget));
 
 // Controlo de Respostas Automáticas do E-mail
 function updateAutoReplyUI(enabled, connected = true) {
@@ -5652,45 +5925,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     });
-  });
-
-  // ==========================================================
-  // MESSAGES INBOX SEARCH & FILTERS
-  // ==========================================================
-  const searchInput = $("#contacts-search-input");
-  searchInput?.addEventListener("input", debounce(() => {
-    contactsSearchQuery = searchInput.value.trim();
-    renderContactsList(contactsCache);
-  }, 200));
-
-  $$(".inbox-filter-pill").forEach(pill => {
-    pill.addEventListener("click", () => {
-      $$(".inbox-filter-pill").forEach(p => p.classList.remove("active"));
-      pill.classList.add("active");
-      activeContactsFilter = pill.dataset.filter || "all";
-      renderContactsList(contactsCache);
-    });
-  });
-
-  // ==========================================================
-  // HUMAN TAKEOVER TOGGLE
-  // ==========================================================
-  const takeoverBtn = $("#btn-toggle-takeover");
-  takeoverBtn?.addEventListener("click", () => {
-    humanTakeoverActive = !humanTakeoverActive;
-    if (humanTakeoverActive) {
-      takeoverBtn.textContent = "Devolver à IA";
-      takeoverBtn.className = "btn primary small";
-      showNotice("Assumiu o atendimento deste cliente. A IA não interferirá enquanto responder manualmente.");
-    } else {
-      takeoverBtn.textContent = "Assumir Atendimento";
-      takeoverBtn.className = "btn outline small";
-      showNotice("Atendimento devolvido à IA Drexier. Respostas automáticas reativadas.");
-    }
-    const pMode = $("#profile-handover-mode");
-    if (pMode) {
-      pMode.textContent = humanTakeoverActive ? "Operador Humano (Pausado para IA)" : "Automático (IA Drexier)";
-    }
   });
 
   // ==========================================================

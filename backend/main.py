@@ -174,7 +174,8 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdnjs.cloudflare.com; "
-        "style-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
         "img-src 'self' data: https:; "
         "connect-src 'self' https://api.stripe.com https://*.supabase.co; "
         "frame-src https://js.stripe.com; "
@@ -812,6 +813,16 @@ def get_booking_options(token: str, request: Request):
     }
 
 
+def _is_amp_gmail_origin(origin: str) -> bool:
+    """Valida estritamente se a origem pertence ao Gmail oficial (evita bypass por substring)."""
+    if not origin:
+        return False
+    from urllib.parse import urlparse as _urlparse
+    parsed = _urlparse(origin.strip())
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and (host == "mail.google.com" or host.endswith(".mail.google.com"))
+
+
 @app.post("/api/booking/select")
 async def select_booking_option(request: Request):
     """
@@ -870,7 +881,7 @@ async def select_booking_option(request: Request):
     origin = request.headers.get("origin", "")
     amp_source_origin = request.query_params.get("__amp_source_origin", "")
     response_headers = {}
-    if "mail.google.com" in origin or "gmail" in origin.lower():
+    if _is_amp_gmail_origin(origin):
         response_headers["Access-Control-Allow-Origin"] = origin
         response_headers["Access-Control-Allow-Credentials"] = "true"
     if amp_source_origin:
@@ -887,7 +898,7 @@ async def booking_select_preflight(request: Request):
     amp_source_origin = request.query_params.get("__amp_source_origin", "")
     
     # SEC H6: Validar origem permitida antes de refletir
-    is_amp = bool(amp_source_origin or "mail.google.com" in origin or "gmail" in origin.lower())
+    is_amp = _is_amp_gmail_origin(origin)
     is_allowed = (origin in ALLOWED_ORIGINS) or is_amp or is_test_environment()
     
     if origin and not is_allowed:
@@ -1048,7 +1059,7 @@ def analytics(user=Depends(current_user)):
     }
 
 @app.post("/api/reports/products-services")
-async def generate_products_services_report(user=Depends(current_user)):
+async def generate_products_services_report(user=Depends(current_user), _sub=Depends(require_active_subscription)):
     try:
         with connect() as c:
             return await analyze_products_and_services(c, user["id"])
@@ -1058,7 +1069,7 @@ async def generate_products_services_report(user=Depends(current_user)):
         raise HTTPException(502, str(exc))
 
 @app.post("/api/reports/approaches")
-async def generate_approaches_report(user=Depends(current_user)):
+async def generate_approaches_report(user=Depends(current_user), _sub=Depends(require_active_subscription)):
     try:
         with connect() as c:
             return await analyze_approaches(c, user["id"])
@@ -1083,7 +1094,7 @@ def undo_adopted_approach(user=Depends(current_user), _sub=Depends(require_activ
     return {"ok": True}
 
 @app.post("/api/reports/generate-ai-report")
-async def generate_ai_report(user=Depends(current_user)):
+async def generate_ai_report(user=Depends(current_user), _sub=Depends(require_active_subscription)):
     with connect() as c:
         report = await generate_strategic_ai_report(c, user["id"])
     return report
@@ -1093,7 +1104,7 @@ import uuid as _uuid
 _analyses_store: Dict[int, list] = {}
 
 @app.post("/api/reports/generate-full-analysis")
-async def generate_full_analysis(user=Depends(current_user)):
+async def generate_full_analysis(user=Depends(current_user), _sub=Depends(require_active_subscription)):
     """Gera uma análise completa e detalhada de todas as conversas, adaptada ao perfil do negócio."""
     uid = user["id"]
     with connect() as c:

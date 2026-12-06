@@ -948,9 +948,11 @@ def handle_stripe_webhook(payload_bytes: bytes, sig_header: str) -> Dict[str, An
                         (subscription_id,),
                     ).fetchone()
             if not r:
-                raise RuntimeError(
-                    "Não foi possível associar a assinatura cancelada a uma conta Drexier."
+                logger.info(
+                    f"[Stripe Webhook] Assinatura {subscription_id} cancelada sem conta local associada "
+                    "(provavelmente conta já eliminada)."
                 )
+                return {"received": True, "event_type": event_type}
             _save_stored_subscription(r["user_id"], {
                 "stripe_customer_id": str(customer_id or ""),
                 "stripe_subscription_id": str(subscription_id or ""),

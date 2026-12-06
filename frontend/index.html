@@ -1254,96 +1254,117 @@ O vosso pedido de cotação já foi registado na nossa central comercial e envi�
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 2: MENSAGENS (3 COLUNAS) ==================== -->
+    <!-- ==================== PÁGINA 2: MENSAGENS (DESIGN MINIMALISTA & RÁPIDO) ==================== -->
     <section id="page-messages" class="page hidden">
-      <div class="messages-container">
-        <!-- BARRA SUPERIOR DE MENSAGENS -->
-        <div class="panel messages-header-bar" style="margin-bottom:0;">
-          <div>
-            <h2 style="margin:0; font-size:18px;">Mensagens</h2>
-            <p class="muted" style="margin:2px 0 0;">Centralize as conversas e acompanhe os seus clientes em tempo real.</p>
+      <div class="messages-container msg-v2">
+        <!-- BARRA SUPERIOR COMPACTA -->
+        <div class="msg-topbar">
+          <div class="msg-topbar-left">
+            <h2 class="msg-topbar-title">Mensagens</h2>
+            <div id="conversation-live-status" class="conversation-live-bar msg-live-pill">
+              <span class="live-pulse-dot" id="live-status-dot"></span>
+              <span id="live-status-text">Atendimento oficial por e-mail ativo</span>
+            </div>
           </div>
+
           <div class="messages-top-controls">
+            <a href="#" id="link-go-business-from-msg" class="msg-kb-chip" title="Gerir informações na aba Negócio">
+              <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span>Base do Negócio</span>
+            </a>
+
             <!-- INTERRUPTOR DO AGENTE -->
-            <div class="agent-master-switch-box" id="agent-toggle-box" title="Clique no interruptor para ativar ou desativar o agente">
+            <div class="agent-master-switch-box msg-agent-switch" id="agent-toggle-box" title="Clique no interruptor para ativar ou desativar o agente">
               <div class="agent-switch-info">
                 <span class="agent-switch-title">Agente IA</span>
-                <span class="agent-switch-sub">Ligar ou desligar</span>
               </div>
               <button type="button" class="agent-slider-switch active" id="btn-toggle-agent-global" role="switch" aria-label="Desativar respostas automáticas do agente" aria-checked="true">
                 <span class="switch-slider-thumb"></span>
               </button>
             </div>
 
-            <button class="btn primary small" id="btn-sync-emails-messages" title="Sincronizar novos e-mails">
+            <button class="btn primary small msg-sync-btn" id="btn-sync-emails-messages" title="Sincronizar novos e-mails">
               <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
               <span>Sincronizar E-mails</span>
             </button>
-            <button class="btn outline small" id="refresh-contacts">Atualizar</button>
+            <button class="btn outline small msg-refresh-btn" id="refresh-contacts" title="Atualizar lista">
+              <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+              <span>Atualizar</span>
+            </button>
           </div>
         </div>
 
-        <!-- CONTEXT TIP BANNER -->
-        <div class="notice" style="margin-bottom:0;">
-          <span><strong>Contexto do agente:</strong> Mantenha as informações do negócio completas e atualizadas. <a href="#" id="link-go-business-from-msg" style="color:var(--lavender); font-weight:600;">Gerir informações na aba Negócio &rarr;</a></span>
-        </div>
-
-        <!-- WORKSPACE DE 3 COLUNAS -->
-        <div class="messages-workspace" id="messages-workspace">
+        <!-- WORKSPACE MINIMALISTA DE 2 COLUNAS -->
+        <div class="messages-workspace msg-workspace-v2" id="messages-workspace">
           <!-- COLUNA 1: LISTA DE CONVERSAS -->
-          <div class="messages-inbox-col" id="messages-inbox-col">
-            <div class="inbox-search-header">
-              <input type="search" id="contacts-search-input" placeholder="Pesquisar conversas por nome ou email..." autocomplete="off">
-              <div class="inbox-filter-pills">
-                <button type="button" class="inbox-filter-pill active" data-filter="all">Todas</button>
-                <button type="button" class="inbox-filter-pill" data-filter="unread">Não lidas</button>
+          <aside class="messages-inbox-col msg-inbox-v2" id="messages-inbox-col">
+            <div class="inbox-search-header msg-search-header-v2">
+              <div class="msg-search-wrap">
+                <svg class="msg-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="contacts-search-input" placeholder="Pesquisar nome ou e-mail..." autocomplete="off">
+                <button type="button" id="btn-clear-contacts-search" class="msg-search-clear hidden" title="Limpar pesquisa" aria-label="Limpar pesquisa">&times;</button>
+              </div>
+              <div class="inbox-filter-pills msg-filter-pills-v2">
+                <button type="button" class="inbox-filter-pill active" data-filter="all">
+                  <span>Todas</span>
+                  <span class="msg-pill-count" id="inbox-count-all">0</span>
+                </button>
+                <button type="button" class="inbox-filter-pill" data-filter="unread">
+                  <span>Não lidas</span>
+                  <span class="msg-pill-count" id="inbox-count-unread">0</span>
+                </button>
               </div>
             </div>
-            <div id="contacts-list" class="contact-card-grid empty">
+            <div id="contacts-list" class="contact-card-grid msg-list-v2 empty">
               Ainda não existem conversas registadas. Quando um cliente enviar um e-mail, ele aparecerá aqui.
             </div>
-          </div>
+          </aside>
 
           <!-- COLUNA 2: CONVERSAÇÃO / CHAT -->
-          <div class="messages-canvas-col" id="messages-canvas-col">
-            <div class="chat-header">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <button class="btn outline small" id="btn-back-to-inbox" title="Voltar à lista de clientes">
+          <main class="messages-canvas-col msg-canvas-v2" id="messages-canvas-col">
+            <div class="chat-header msg-chat-header-v2">
+              <div class="msg-chat-header-left">
+                <button class="btn outline small msg-back-btn" id="btn-back-to-inbox" title="Voltar à lista de clientes">
                   <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 19"></polyline></svg>
                   <span>Voltar</span>
                 </button>
-                <div>
-                  <h2 id="conversation-title" style="margin:0; font-size:16px;">Selecione um cliente</h2>
-                  <span id="conversation-subtitle" class="muted" style="font-size:12px;">Gmail Oficial</span>
+                <div class="msg-chat-avatar hidden" id="conversation-avatar">C</div>
+                <div class="msg-chat-identity">
+                  <h2 id="conversation-title" class="msg-chat-title">Selecione um cliente</h2>
+                  <button type="button" id="conversation-subtitle" class="msg-chat-subtitle" title="Copiar e-mail">Gmail Oficial</button>
                 </div>
               </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <button class="btn outline small" id="btn-toggle-takeover" title="Assumir ou devolver controlo à IA">Assumir Atendimento</button>
-                <button class="btn outline small danger" id="btn-delete-conversation" title="Eliminar toda a conversa deste cliente">Eliminar</button>
+              <div class="msg-chat-actions">
+                <button class="btn outline small msg-action-btn" id="btn-toggle-takeover" title="Assumir ou devolver controlo à IA">Assumir Atendimento</button>
+                <button class="btn outline small danger msg-action-btn hidden" id="btn-delete-conversation" title="Eliminar toda a conversa deste cliente">
+                  <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                  <span>Eliminar</span>
+                </button>
               </div>
             </div>
 
-            <div id="conversation-live-status" class="conversation-live-bar">
-              <span class="live-pulse-dot" id="live-status-dot"></span>
-              <span id="live-status-text">Atendimento oficial por e-mail ativo &bull; A IA Drexier responde automaticamente em tempo real a todas as mensagens deste cliente.</span>
+            <div class="msg-thread-wrap">
+              <div id="conversation" class="conversation msg-thread-v2 empty">Selecione uma conversa ao lado para visualizar o histórico de mensagens.</div>
+              <button type="button" id="btn-scroll-bottom" class="msg-scroll-bottom hidden" title="Ir para a mensagem mais recente" aria-label="Ir para o fim da conversa">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
             </div>
 
-            <div id="conversation" class="conversation empty">Selecione uma conversa ao lado para visualizar o histórico de mensagens.</div>
-
-            <!-- COMPOSER DO PROPRIETÁRIO -->
-            <form id="owner-reply-form" class="owner-reply-box">
-              <textarea id="owner-reply-input" name="reply_message" rows="3" placeholder="Escreva aqui a sua resposta oficial ao cliente... (será enviada diretamente para o e-mail dele)" required></textarea>
-              <div class="owner-reply-actions">
-                <span class="muted" style="font-size:12px;">
-                  <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                  Esta resposta será entregue no e-mail do cliente e registada como Proprietário.
-                </span>
-                <button class="btn primary small" type="submit" id="btn-send-owner-reply">Enviar por E-mail</button>
+            <!-- COMPOSER MINIMALISTA DO PROPRIETÁRIO -->
+            <form id="owner-reply-form" class="owner-reply-box msg-composer-v2">
+              <div class="msg-composer-inner">
+                <textarea id="owner-reply-input" name="reply_message" rows="1" placeholder="Escreva a sua resposta por e-mail... (Ctrl+Enter para enviar)" required></textarea>
+                <button class="btn primary small msg-send-btn" type="submit" id="btn-send-owner-reply" title="Enviar por E-mail (Ctrl+Enter)">
+                  <span>Enviar</span>
+                  <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+              </div>
+              <div class="msg-composer-hint">
+                <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <span>Enviado diretamente para o e-mail do cliente como Proprietário</span>
               </div>
             </form>
-          </div>
-
-
+          </main>
         </div>
       </div>
     </section>

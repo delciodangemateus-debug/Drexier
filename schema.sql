@@ -454,6 +454,17 @@ COMMENT ON TABLE public.subscriptions IS 'Assinaturas recorrentes Stripe SaaS - 
 
 DROP TABLE IF EXISTS public.website_integrations CASCADE;
 
+CREATE TABLE IF NOT EXISTS public.used_reset_tokens (
+    token_hash TEXT PRIMARY KEY,
+    used_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.used_oauth_states (
+    state_hash TEXT PRIMARY KEY,
+    used_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) - SEGURANÇA E ISOLAMENTO DE DADOS
 -- ==============================================================================
@@ -468,6 +479,8 @@ ALTER TABLE public.email_integrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.processed_email_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.email_threads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.used_reset_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.used_oauth_states ENABLE ROW LEVEL SECURITY;
 
 -- O backend usa autenticação própria (JWT Drexier), não Supabase Auth.
 -- Por isso, apenas a service_role pode aceder diretamente à API do Supabase.
@@ -485,7 +498,8 @@ BEGIN
               'users', 'auth_challenges', 'auth_code_lockouts', 'business_info',
               'contacts', 'messages', 'conversion_requests', 'response_variants',
               'email_integrations',
-              'processed_email_messages', 'email_threads', 'subscriptions'
+              'processed_email_messages', 'email_threads', 'subscriptions',
+              'used_reset_tokens', 'used_oauth_states'
           )
     LOOP
         EXECUTE format(
@@ -501,7 +515,8 @@ REVOKE ALL ON TABLE
     public.business_info, public.contacts, public.messages,
     public.conversion_requests, public.response_variants,
     public.email_integrations,
-    public.processed_email_messages, public.email_threads, public.subscriptions
+    public.processed_email_messages, public.email_threads, public.subscriptions,
+    public.used_reset_tokens, public.used_oauth_states
 FROM PUBLIC, anon, authenticated;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
@@ -509,7 +524,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
     public.business_info, public.contacts, public.messages,
     public.conversion_requests, public.response_variants,
     public.email_integrations,
-    public.processed_email_messages, public.email_threads, public.subscriptions
+    public.processed_email_messages, public.email_threads, public.subscriptions,
+    public.used_reset_tokens, public.used_oauth_states
 TO service_role;
 
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
@@ -537,6 +553,10 @@ CREATE POLICY "service_role_processed_email_messages_all" ON public.processed_em
 CREATE POLICY "service_role_email_threads_all" ON public.email_threads
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE POLICY "service_role_subscriptions_all" ON public.subscriptions
+    FOR ALL TO service_role USING (true) WITH CHECK (true);
+CREATE POLICY "service_role_used_reset_tokens_all" ON public.used_reset_tokens
+    FOR ALL TO service_role USING (true) WITH CHECK (true);
+CREATE POLICY "service_role_used_oauth_states_all" ON public.used_oauth_states
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 -- ==============================================================================
 -- FIM DO ESQUEMA SUPABASE. TUDO PRONTO PARA USO!

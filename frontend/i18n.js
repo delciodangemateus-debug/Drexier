@@ -1839,7 +1839,126 @@
   'Formas de Pagamento': 'Payment Methods',
   'Personalizado': 'Custom',
   'Novo Card Personalizado': 'New Custom Card',
-  'Canais de Contacto': 'Contact Channels'
+  'Canais de Contacto': 'Contact Channels',
+  // Missing index.html strings
+  '"Olá Mariana! Temos a Camisola Premium em tamanho M na cor preta disponível para entrega imediata. O nosso showroom está aberto de segunda a sexta, das 09h às 18h. Ficamos à sua inteira disposição!"': '"Hello Mariana! We have the Premium Sweater in size M, black, available for immediate delivery. Our showroom is open Monday to Friday, from 9 AM to 6 PM. We are at your complete disposal!"',
+  '// Diretrizes do Agente Comercial Drexier': '// Drexier Commercial Agent Guidelines',
+  '// Nunca revela contagem numérica': '// Never reveals numeric stock count',
+  '"ativo_com_link_dinamico"': '"active_with_dynamic_link"',
+  'Descubra como o nosso agente raciocina, consulta as políticas da sua empresa e conduz conversas de alto valor em diferentes modelos de negócio.': 'Discover how our agent reasons, checks your company policies, and conducts high-value conversations across different business models.',
+  'A IA responde de maneira 100% automática a dúvidas e perguntas dos clientes com base na aba Negócio.': 'AI replies 100% automatically to customer questions based on the Business tab.',
+  'A IA responde a dúvidas sob supervisão e aguarda validação quando necessário.': 'AI replies to questions under supervision and awaits validation when needed.',
+  'O token expirou após 7 dias sem entrar na conta e o agente foi pausado. Desconecte e reconecte o seu Gmail para reativar o atendimento.': 'The token expired after 7 days without signing in and the agent was paused. Disconnect and reconnect your Gmail to resume support.',
+  'Clientes com intenção de agendamento ou etapa final de compra.': 'Customers with booking intent or at the final purchase stage.',
+  'Nenhum cliente com intenção detectada.': 'No customers with detected intent.',
+  'Atendimento oficial por e-mail ativo': 'Official email support active',
+  'Enviar': 'Send',
+  'Enviado diretamente para o e-mail do cliente como Proprietário': 'Sent directly to the customer email as Owner',
+  'Relatórios & Análise IA': 'Reports & AI Analysis',
+  'A IA analisa todas as conversas e gera um relatório detalhado adaptado ao seu negócio': 'AI analyzes all conversations and generates a detailed report tailored to your business',
+  'Análise Completa das Conversas com Clientes': 'Complete Customer Conversation Analysis',
+  'A IA analisa todas as conversas com os seus clientes e cria um relatório detalhado separado por temas — itens mais mencionados, serviços mais pedidos, taxa de abandono, padrões de comportamento e conselhos estratégicos adaptados ao perfil do seu negócio.': 'AI analyzes all conversations with your customers and creates a detailed report broken down by topics — most mentioned items, most requested services, abandonment rate, behavior patterns, and strategic advice tailored to your business profile.',
+  'Gerar Análise com IA': 'Generate AI Analysis',
+  'Pode gerar várias análises e compará-las': 'You can generate multiple analyses and compare them',
+  'Ainda não gerou nenhuma análise.': 'You have not generated any analysis yet.',
+  'para começar.': 'to get started.',
+  'Análise Detalhada': 'Detailed Analysis',
+  '+ Adicionar Produto': '+ Add Product',
+  'Eliminar conta': 'Delete account',
+  'A sua conta e os dados associados serão eliminados imediatamente. A assinatura não será renovada e continuará válida até ao fim do período pago. Não será emitido reembolso.': 'Your account and associated data will be deleted immediately. Your subscription will not renew and will remain active until the end of the paid period. No refund will be issued.',
+  'Eliminar conta e cancelar renovação': 'Delete account and cancel renewal',
+  'Gerir informações na aba Negócio': 'Manage info in Business tab',
+  'Atualizar lista': 'Refresh list',
+  'Pesquisar nome ou e-mail...': 'Search name or email...',
+  'Copiar e-mail': 'Copy email',
+  'Ir para a mensagem mais recente': 'Jump to latest message',
+  'Escreva a sua resposta por e-mail... (Ctrl+Enter para enviar)': 'Write your email reply... (Ctrl+Enter to send)',
+  'Enviar por E-mail (Ctrl+Enter)': 'Send by Email (Ctrl+Enter)',
+  'Eliminar esta análise': 'Delete this analysis',
+  'Escreva aqui detalhadamente normas, regras de devolução, termos de garantia ou detalhes da empresa...': 'Write here in detail your policies, return rules, warranty terms, or company details...',
+  'Descreva como o agente deve comunicar com os clientes.': 'Describe how the agent should communicate with customers.',
+  'Ex: Algodão orgânico, lavagem a 30 graus, garantia de 2 anos...': 'e.g. Organic cotton, wash at 30°C, 2-year warranty...',
+  // Messages V2 & app.js dynamic strings
+  'Hoje': 'Today',
+  'Ontem': 'Yesterday',
+  'Confirmar?': 'Confirm?',
+  'Copiado': 'Copied',
+  'Eliminar conversa': 'Delete conversation',
+  'Nenhuma conversa encontrada.': 'No conversations found.',
+  'Modo manual ativo · A IA não responderá automaticamente': 'Manual mode active · AI will not reply automatically',
+  'A enviar...': 'Sending...',
+  'O agente foi pausado': 'The agent was paused',
+  'reconecte o e-mail': 'reconnect email',
+  'A Stripe ainda não confirmou a ativação. Atualize o estado na aba Faturação antes de tentar pagar novamente.': 'Stripe has not confirmed activation yet. Refresh the status in the Billing tab before trying to pay again.',
+  'Falha ao confirmar o pagamento na Stripe:': 'Failed to confirm payment on Stripe:',
+  'Não recebemos o identificador da sessão de pagamento. Abra Faturação e atualize o estado com a Stripe.': 'We did not receive the payment session ID. Open Billing and refresh the status with Stripe.',
+  'Pagamento confirmado pela Stripe. O seu Plano Business está ativo.': 'Payment confirmed by Stripe. Your Business Plan is active.',
+  'Aviso na inicialização do perfil:': 'Profile initialization notice:',
+  'Não foi possível enviar o lembrete.': 'Could not send reminder.',
+  'Pedido confirmado e cliente notificado com sucesso.': 'Request confirmed and customer notified successfully.',
+  'Não foi possível confirmar o pedido.': 'Could not confirm the request.',
+  'Não foi possível apagar o registo.': 'Could not delete the record.',
+  'Não confirmar': 'Do not confirm',
+  'Nenhum cliente encontrado para esta pesquisa.': 'No customer found for this search.',
+  'Nenhum cliente com intenção detectada.': 'No customers with detected intent.',
+  'Pesquisar cliente por nome, e-mail ou mensagem...': 'Search customer by name, email, or message...',
+  'Desmarcação efetuada com sucesso.': 'Unmarked successfully.',
+  'Não foi possível desmarcar.': 'Could not unmark.',
+  'INTENÇÃO DE AGENDAMENTO': 'BOOKING INTENT',
+  'Intenção importante detectada pela IA.': 'Important intent detected by AI.',
+  '· POR CONFIRMAR': '· TO CONFIRM',
+  'Não foi possível encontrar a conversa deste cliente.': 'Could not find this customer conversation.',
+  'Total de mensagens recebidas dos clientes pelo agente.': 'Total messages received from customers by the agent.',
+  'Total de mensagens enviadas autonomamente pelo agente de inteligência artificial.': 'Total messages sent autonomously by the AI agent.',
+  'Novos contactos nas últimas 24 horas, comparados com as 24 horas imediatamente anteriores.': 'New contacts in the last 24 hours, compared to the previous 24 hours.',
+  'Eliminar pedido': 'Delete request',
+  'Eliminar este pedido? Esta ação não pode ser desfeita.': 'Delete this request? This action cannot be undone.',
+  'Validação em andamento. Não é necessário enviar outra confirmação.': 'Validation in progress. No need to send another confirmation.',
+  "Ex: 'A sua marcação está confirmada para amanhã às 15h. Esperamos por si!'...": "e.g. 'Your appointment is confirmed for tomorrow at 3 PM. We look forward to seeing you!'...",
+  'Escrever Mensagem': 'Write Message',
+  'Eliminar análise': 'Delete analysis',
+  'Eliminar esta análise permanentemente?': 'Delete this analysis permanently?',
+  'Clique para ver a análise completa.': 'Click to view the full analysis.',
+  'Análise eliminada com sucesso.': 'Analysis deleted successfully.',
+  'Erro ao eliminar análise.': 'Error deleting analysis.',
+  'Análise gerada com sucesso!': 'Analysis generated successfully!',
+  'Não foi possível gerar a análise.': 'Could not generate the analysis.',
+  'Erro ao gerar análise.': 'Error generating analysis.',
+  'Relatório Comercial': 'Commercial Report',
+  'Produtos e serviços mais vendidos ou solicitados': 'Most sold or requested products and services',
+  'Não foi possível gerar a lista.': 'Could not generate the list.',
+  'Não foi possível analisar as abordagens.': 'Could not analyze approaches.',
+  'Estilo de abordagem adotado. Pode desfazê-lo nas definições de Personalidade & Tom.': 'Approach style adopted. You can undo it in Personality & Tone settings.',
+  'Editar item': 'Edit item',
+  '+ Adicionar novo item': '+ Add new item',
+  'A guardar...': 'Saving...',
+  'Um estilo de abordagem está ativo e será aplicado às respostas do agente.': 'An approach style is active and will be applied to the agent responses.',
+  'Eliminar a conta e os dados agora? A assinatura não será renovada,': 'Delete your account and data now? Your subscription will not renew,',
+  'mas continuará ativa até ao fim do período já pago. Não haverá reembolso.': 'but will remain active until the end of the paid period. No refund will be issued.',
+  'Google Gmail (Reconexão Necessária)': 'Google Gmail (Reconnection Required)',
+  'A sincronizar...': 'Syncing...',
+  'Pausada': 'Paused',
+  'Totalmente Automático (IA responde automaticamente)': 'Fully Automatic (AI replies automatically)',
+  'Semi-automático (IA responde a dúvidas pontuais)': 'Semi-automatic (AI replies to specific questions)',
+  'Desativado (IA pausada)': 'Disabled (AI paused)',
+  'Agente pausado com sucesso. A IA não responderá às mensagens.': 'Agent paused successfully. AI will not reply to messages.',
+  // booking.html strings
+  'Agendamento de Marcação - Drexier': 'Appointment Booking - Drexier',
+  'Agendamento': 'Booking',
+  'A carregar opções de marcação...': 'Loading booking options...',
+  'Selecione uma data e horário pretendidos para o seu agendamento.': 'Select a preferred date and time for your appointment.',
+  'O seu nome completo para o registo:': 'Your full name for registration:',
+  '🕒 Opções de Horários Disponíveis:': '🕒 Available Time Slots:',
+  '⚙️ Outra data ou horário personalizado': '⚙️ Other custom date or time',
+  'Data pretendida:': 'Preferred date:',
+  'Horário:': 'Time:',
+  'Confirmar Opção Selecionada': 'Confirm Selected Option',
+  'Marcação Registada com Sucesso!': 'Booking Registered Successfully!',
+  'A sua marcação foi confirmada no quadro de agendamentos.': 'Your appointment has been confirmed on the bookings board.',
+  'Nome registado:': 'Registered name:',
+  'Data e Horário:': 'Date and Time:',
+  'Enviámos um e-mail com os detalhes do agendamento.': 'We have sent an email with the booking details.',
+  'Ex: Délcio Mateus': 'e.g. John Doe'
   };
   Object.assign(translationsEn, translationsEnExtra);
 
@@ -2709,6 +2828,11 @@
   "Urgent": "Urgente",
   "orders": "pedidos"
 };
+  Object.entries(translationsEnExtra).forEach(([pt, en]) => {
+    if (typeof en === "string" && !(en in translationsPt)) {
+      translationsPt[en] = pt;
+    }
+  });
 
   // Dynamic template pattern handlers
   const patternTranslators = [
@@ -2958,6 +3082,102 @@
       renderEn: (m) => `Too many attempts. Try again in ${m[1]}.`,
       matchPt: /Too many attempts\. Try again in (\d+:\d+)\./i,
       renderPt: (m) => `Muitas tentativas. Tente novamente em ${m[1]}.`
+    },
+    {
+      matchEn: /Nenhuma conversa encontrada para\s+"(.+)"\./i,
+      renderEn: (m) => `No conversations found for "${m[1]}".`,
+      matchPt: /No conversations found for\s+"(.+)"\./i,
+      renderPt: (m) => `Nenhuma conversa encontrada para "${m[1]}".`
+    },
+    {
+      matchEn: /^Página (\d+) de (\d+)$/i,
+      renderEn: (m) => `Page ${m[1]} of ${m[2]}`,
+      matchPt: /^Page (\d+) of (\d+)$/i,
+      renderPt: (m) => `Página ${m[1]} de ${m[2]}`
+    },
+    {
+      matchEn: /^(\d+)\/100 Índice da base$/i,
+      renderEn: (m) => `${m[1]}/100 Base score`,
+      matchPt: /^(\d+)\/100 Base score$/i,
+      renderPt: (m) => `${m[1]}/100 Índice da base`
+    },
+    {
+      matchEn: /^(\d+)\s+tópicos?$/i,
+      renderEn: (m) => `${m[1]} ${Number(m[1]) === 1 ? "topic" : "topics"}`,
+      matchPt: /^(\d+)\s+topics?$/i,
+      renderPt: (m) => `${m[1]} ${Number(m[1]) === 1 ? "tópico" : "tópicos"}`
+    },
+    {
+      matchEn: /^(\d+)\s+clientes?$/i,
+      renderEn: (m) => `${m[1]} ${Number(m[1]) === 1 ? "customer" : "customers"}`,
+      matchPt: /^(\d+)\s+customers?$/i,
+      renderPt: (m) => `${m[1]} ${Number(m[1]) === 1 ? "cliente" : "clientes"}`
+    },
+    {
+      matchEn: /Apagar (.+) da lista\?/i,
+      renderEn: (m) => `Delete ${m[1]} from the list?`,
+      matchPt: /Delete (.+) from the list\?/i,
+      renderPt: (m) => `Apagar ${m[1]} da lista?`
+    },
+    {
+      matchEn: /Desmarcar o registo de (.+)\?/i,
+      renderEn: (m) => `Unmark record for ${m[1]}?`,
+      matchPt: /Unmark record for (.+)\?/i,
+      renderPt: (m) => `Desmarcar o registo de ${m[1]}?`
+    },
+    {
+      matchEn: /Lembrete com IA enviado para (.+)\./i,
+      renderEn: (m) => `AI reminder sent to ${m[1]}.`,
+      matchPt: /AI reminder sent to (.+)\./i,
+      renderPt: (m) => `Lembrete com IA enviado para ${m[1]}.`
+    },
+    {
+      matchEn: /Agente ativado! Nível:\s*(.+)/i,
+      renderEn: (m) => `Agent activated! Level: ${translateText(m[1], "en")}`,
+      matchPt: /Agent activated! Level:\s*(.+)/i,
+      renderPt: (m) => `Agente ativado! Nível: ${translateText(m[1], "pt")}`
+    },
+    {
+      matchEn: /Documento\s+"(.+)"\s+extraído com sucesso!\s*\((\d+)\s+palavras adicionadas\)\./i,
+      renderEn: (m) => `Document "${m[1]}" extracted successfully! (${m[2]} words added).`,
+      matchPt: /Document\s+"(.+)"\s+extracted successfully!\s*\((\d+)\s+words added\)\./i,
+      renderPt: (m) => `Documento "${m[1]}" extraído com sucesso! (${m[2]} palavras adicionadas).`
+    },
+    {
+      matchEn: /Tem a certeza de que deseja eliminar\s+"(.+)"\s+do stock\?/i,
+      renderEn: (m) => `Are you sure you want to delete "${m[1]}" from stock?`,
+      matchPt: /Are you sure you want to delete\s+"(.+)"\s+from stock\?/i,
+      renderPt: (m) => `Tem a certeza de que deseja eliminar "${m[1]}" do stock?`
+    },
+    {
+      matchEn: /Tem a certeza de que deseja eliminar o card\s+"(.+)"\s+e todos os seus itens\?/i,
+      renderEn: (m) => `Are you sure you want to delete the card "${m[1]}" and all its items?`,
+      matchPt: /Are you sure you want to delete the card\s+"(.+)"\s+and all its items\?/i,
+      renderPt: (m) => `Tem a certeza de que deseja eliminar o card "${m[1]}" e todos os seus itens?`
+    },
+    {
+      matchEn: /Eliminar o tópico de treinamento\s+"(.+)"\?/i,
+      renderEn: (m) => `Delete training topic "${m[1]}"?`,
+      matchPt: /Delete training topic\s+"(.+)"\?/i,
+      renderPt: (m) => `Eliminar o tópico de treinamento "${m[1]}"?`
+    },
+    {
+      matchEn: /Eliminar pedido de\s+(.+)/i,
+      renderEn: (m) => `Delete request from ${m[1]}`,
+      matchPt: /Delete request from\s+(.+)/i,
+      renderPt: (m) => `Eliminar pedido de ${m[1]}`
+    },
+    {
+      matchEn: /^(.+)\s+Conectado$/i,
+      renderEn: (m) => `${m[1]} Connected`,
+      matchPt: /^(.+)\s+Connected$/i,
+      renderPt: (m) => `${m[1]} Conectado`
+    },
+    {
+      matchEn: /^Copiado:\s*(.+)$/i,
+      renderEn: (m) => `Copied: ${m[1]}`,
+      matchPt: /^Copied:\s*(.+)$/i,
+      renderPt: (m) => `Copiado: ${m[1]}`
     }
   ];
 
@@ -3212,6 +3432,17 @@
             pendingNodes.add(node);
           }
         }
+      } else if (mutation.type === "characterData") {
+        const node = mutation.target;
+        if (node.nodeType === Node.TEXT_NODE) {
+          const current = node.nodeValue;
+          const orig = originalTexts.get(node);
+          if (orig !== undefined) {
+            if (current === translateText(orig, "en")) continue;
+          }
+          originalTexts.set(node, current);
+          pendingNodes.add(node);
+        }
       } else if (mutation.type === "attributes") {
         const el = mutation.target;
         const name = mutation.attributeName;
@@ -3234,6 +3465,7 @@
     observer.observe(document.body, {
       childList: true,
       subtree: true,
+      characterData: true,
       attributes: true,
       attributeFilter: attrNames
     });

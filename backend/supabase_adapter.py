@@ -401,6 +401,7 @@ class SupabaseCursor:
 
                 insert_data[col] = val
 
+            is_ignore = "OR IGNORE" in clean_sql.upper()
             is_upsert = "OR REPLACE" in clean_sql.upper() or "ON CONFLICT" in clean_sql.upper()
             on_conflict_col = None
             if "ON CONFLICT" in clean_sql.upper():
@@ -443,6 +444,11 @@ class SupabaseCursor:
                     else:
                         raise
                 elif "duplicate key" in err_str or "23505" in err_str:
+                    if is_ignore:
+                        self.lastrowid = None
+                        self.rowcount = 0
+                        self._rows = []
+                        return self
                     raise Exception(f"UNIQUE constraint failed: {err_str}") from e
                 else:
                     logger.exception(f"[SupabaseCursor] Falha no insert em {table}")
