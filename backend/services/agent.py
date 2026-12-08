@@ -268,7 +268,7 @@ def get_gemini_config() -> Dict[str, str]:
     model = (
         os.getenv("GEMINI_MODEL", "").strip()
         or os.getenv("AI_MODEL", "").strip()
-        or "gemini-flash-lite-latest"
+        or "gemini-3.5-flash"
     )
     base_url = (
         os.getenv("GEMINI_BASE_URL", "").strip()
@@ -659,12 +659,12 @@ async def call_gemini_api(
     """Chama a API nativa do Google Gemini via HTTP REST assíncrono com tolerância a falhas e sem cortes."""
     candidate_models = [model]
     for fallback_model in [
-        "gemini-flash-lite-latest",
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
         "gemini-flash-latest",
-        "gemini-2.5-flash-lite",
-        "gemini-2.5-flash",
-        "gemini-1.5-flash",
+        "gemini-flash-lite-latest",
     ]:
         if fallback_model not in candidate_models:
             candidate_models.append(fallback_model)
@@ -681,7 +681,7 @@ async def call_gemini_api(
         }
     }
 
-    client_timeout = httpx.Timeout(25.0, connect=5.0)
+    client_timeout = httpx.Timeout(15.0, connect=5.0)
 
     async with httpx.AsyncClient(timeout=client_timeout) as client:
         for m in candidate_models:
@@ -724,7 +724,7 @@ async def call_gemini_api(
                     if full_reply:
                         return ensure_complete_sentence(full_reply)
             except Exception as e:
-                logger.warning(f"Falha na chamada com o modelo {m}: {e}")
+                logger.warning(f"Falha na chamada com o modelo {m}: {type(e).__name__}: {e}")
                 if m == candidate_models[-1]:
                     return None
     return None

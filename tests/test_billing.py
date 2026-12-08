@@ -655,3 +655,42 @@ def test_delete_account_fails_closed_for_active_subscription_without_stripe_id(a
     assert response.status_code == 502
     with connect() as c:
         assert c.execute("SELECT id FROM users WHERE id = ?", (user_id,)).fetchone()
+
+
+def test_stripe_subscription_reads_price_id_from_dict_items(auth_client, caplog):
+    _, _, user_id = auth_client
+    _save_stored_subscription(user_id, {
+        "stripe_customer_id": "cus_dict_items",
+        "stripe_subscription_id": "sub_dict_items",
+        "status": "inactive",
+    })
+
+    class FakeStripeSub(dict):
+        def __getattr__(self, name):
+            try:
+                return self[name]
+            except KeyError as exc:
+                raise AttributeError(name) from exc
+
+    sub = FakeStripeSub({
+        "id": "sub_dict_items",
+        "status": "active",
+        "current_period_end": 1893456000,
+        "cancel_at_period_end": False,
+        "items": {"data": [{"price": {"id": "price_real_123"}}]},
+    })
+    subs_list = MagicMock(data=[sub])
+
+    with patch("backend.services.billing_service.is_stripe_configured", return_value=True), \
+         patch("stripe.Subscription.list", return_value=subs_list), \
+         patch("backend.services.billing_service._get_latest_successful_payment_at", return_value="2026-12-01T00:00:00+00:00"):
+        status = get_user_subscription_status(user_id, force_refresh=True)
+
+    with connect() as c:
+        row = c.execute(
+            "SELECT stripe_price_id FROM subscriptions WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+    assert status["status"] == "active"
+    assert row["stripe_price_id"] == "price_real_123"
+    assert "Não foi possível ler o preço da assinatura" not in caplog.text

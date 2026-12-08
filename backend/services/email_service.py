@@ -965,8 +965,14 @@ def is_genuine_customer_inquiry(
             return False, f"Conteúdo de publicidade, código de segurança ou notificação ({pat})"
 
     # 5. Validação de mensagem legível de cliente
-    if len(body_clean) < 3 and len(subject_clean) < 3:
+    if len(body_clean) < 2 and len(subject_clean) < 3:
         return False, "Mensagem vazia ou sem texto inteligível"
+
+    is_thread_reply = bool(
+        headers_map.get("in-reply-to")
+        or headers_map.get("references")
+        or re.match(r"^(re|fwd|fw|enc|res)\s*:", subject_clean, re.IGNORECASE)
+    )
 
     human_indicators = [
         r"\b(ol[aá]|oi|bom dia|boa tarde|boa noite|prezados?|caros?)\b",
@@ -975,7 +981,7 @@ def is_genuine_customer_inquiry(
         r"\b(como funciona|voc[eê]s?|fazem|trabalham|atendem|servi[çc]os?|produtos?|ajuda|informa[çc][aã]o|d[uú]vida|reclama[çc][aã]o|problema|encomenda|comprar)\b"
     ]
     has_human_intent = any(re.search(ind, combined_text, re.IGNORECASE) for ind in human_indicators)
-    if not has_human_intent and len(body_clean) < 15 and "?" not in combined_text:
+    if not is_thread_reply and not has_human_intent and len(body_clean) < 15 and "?" not in combined_text:
         return False, "E-mail sem pergunta ou saudação de cliente identificável"
 
     return True, "Mensagem válida de cliente"

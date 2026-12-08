@@ -293,8 +293,32 @@ def get_user_subscription_status(user_id: int, force_refresh: bool = False) -> D
                         ).isoformat()
                         price_id = get_stripe_price_id()
                         try:
-                            if selected_subscription.items and selected_subscription.items.data:
-                                price_id = selected_subscription.items.data[0].price.id
+                            items_obj = (
+                                selected_subscription.get("items")
+                                if isinstance(selected_subscription, dict)
+                                else getattr(selected_subscription, "items", None)
+                            )
+                            if callable(items_obj):
+                                items_obj = None
+                            items_data = (
+                                items_obj.get("data")
+                                if isinstance(items_obj, dict)
+                                else getattr(items_obj, "data", None)
+                            ) if items_obj else None
+                            if items_data:
+                                first_item = items_data[0]
+                                price_obj = (
+                                    first_item.get("price")
+                                    if isinstance(first_item, dict)
+                                    else getattr(first_item, "price", None)
+                                )
+                                extracted_price_id = (
+                                    price_obj.get("id")
+                                    if isinstance(price_obj, dict)
+                                    else getattr(price_obj, "id", None)
+                                )
+                                if extracted_price_id:
+                                    price_id = extracted_price_id
                         except Exception as exc:
                             logger.warning(
                                 "[Stripe] Não foi possível ler o preço da assinatura %s: %s",

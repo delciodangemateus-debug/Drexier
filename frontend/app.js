@@ -1030,6 +1030,7 @@ async function boot() {
     $("#side-user").textContent = me.name;
     fillSettings();
     loadAutomationLevel();
+    loadEmailStatus();
     setupAutomationLevelListeners();
 
     // Limpeza de chaves residuais de legado se presentes
@@ -5830,6 +5831,7 @@ function scheduleNextPoll(delayMs = 5000) {
     }
     isPollingActive = true;
     try {
+      await loadEmailStatus();
       if (activePage === "messages") {
         await loadContacts();
       } else if (activePage === "dashboard") {

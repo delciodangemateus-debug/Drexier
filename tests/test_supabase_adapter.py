@@ -262,3 +262,33 @@ def test_init_db_preserves_existing_local_database_when_supabase_is_configured(
     database.init_db()
 
     assert legacy_db.read_bytes() == b"legacy user data"
+
+
+def test_supabase_upsert_supports_composite_on_conflict():
+    calls = []
+
+    class FakeTable:
+        def upsert(self, data, on_conflict=None):
+            calls.append((data, on_conflict))
+            return self
+
+        def execute(self):
+            return type("Result", (), {"data": [{"id": 1, **calls[-1][0]}]})()
+
+    class FakeClient:
+        def table(self, name):
+            return FakeTable()
+
+    cursor = SupabaseCursor(FakeClient())
+    cursor.execute(
+        """INSERT INTO email_threads (user_id, contact_id, provider, thread_id, last_message_id, subject, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(user_id, thread_id) DO UPDATE SET
+               last_message_id = excluded.last_message_id,
+               subject = excluded.subject,
+               updated_at = CURRENT_TIMESTAMP""",
+        (1, 40, "google", "1a25682a14e9f9cb", "<msg@id>", "Re: Teste"),
+    )
+
+    assert len(calls) == 1
+    assert calls[0][1] == "user_id,thread_id"

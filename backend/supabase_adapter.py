@@ -405,9 +405,11 @@ class SupabaseCursor:
             is_upsert = "OR REPLACE" in clean_sql.upper() or "ON CONFLICT" in clean_sql.upper()
             on_conflict_col = None
             if "ON CONFLICT" in clean_sql.upper():
-                conf_m = re.search(r"ON\s+CONFLICT\s*\(\s*(\w+)\s*\)", clean_sql, re.IGNORECASE)
+                conf_m = re.search(r"ON\s+CONFLICT\s*\(\s*([^)]+)\s*\)", clean_sql, re.IGNORECASE)
                 if conf_m:
-                    on_conflict_col = conf_m.group(1)
+                    on_conflict_col = ",".join(
+                        col.strip() for col in conf_m.group(1).split(",") if col.strip()
+                    )
 
             try:
                 if is_upsert:

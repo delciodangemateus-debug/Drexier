@@ -1769,7 +1769,25 @@ async def test_public_booking_selection_semi_auto_and_approval_moves_to_board(au
     assert matching_confirmed[0]["name"] == "Ana Costa"
 
 
+def test_is_genuine_customer_inquiry_accepts_short_thread_replies():
+    from backend.services.email_service import is_genuine_customer_inquiry
 
+    ok_reply, reason = is_genuine_customer_inquiry(
+        sender_email="cliente@gmail.com",
+        customer_name="Cliente",
+        subject="Re: Marcação",
+        body="Às 15h",
+        headers_map={"in-reply-to": "<prev@drexier.com>"},
+        label_ids=["INBOX", "UNREAD"],
+    )
+    assert ok_reply is True, reason
 
-
-
+    ok_short_re, reason2 = is_genuine_customer_inquiry(
+        sender_email="cliente@gmail.com",
+        customer_name="Cliente",
+        subject="Re: Informações",
+        body="Sim, pode ser",
+        headers_map={},
+        label_ids=["INBOX", "UNREAD"],
+    )
+    assert ok_short_re is True, reason2
