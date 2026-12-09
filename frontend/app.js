@@ -1364,16 +1364,17 @@ function renderBars(target, values) {
 /* Dashboard com Cards Expansíveis */
 async function remindImportantClient(item, triggerBtn) {
   if (!item || !item.id) return;
+  const tr = window.t || ((s) => s);
   const origText = triggerBtn ? triggerBtn.textContent : "";
   if (triggerBtn) {
     triggerBtn.disabled = true;
-    triggerBtn.textContent = "A enviar...";
+    triggerBtn.textContent = tr("A enviar...");
   }
   try {
     await api(`/api/conversions/${Number(item.id)}/remind`, { method: "POST" });
-    showNotice(`Lembrete com IA enviado para ${item.name || item.contact_key || "o cliente"}.`);
+    showNotice(tr(`Lembrete com IA enviado para ${item.name || item.contact_key || tr("o cliente")}.`));
   } catch (err) {
-    showNotice(err.message || "Não foi possível enviar o lembrete.", true);
+    showNotice(err.message || tr("Não foi possível enviar o lembrete."), true);
   } finally {
     if (triggerBtn) {
       triggerBtn.disabled = false;
@@ -1384,10 +1385,11 @@ async function remindImportantClient(item, triggerBtn) {
 
 async function confirmSemiImportantClient(item, triggerBtn, closeAfter = false) {
   if (!item || !item.id) return;
+  const tr = window.t || ((s) => s);
   const origText = triggerBtn ? triggerBtn.textContent : "";
   if (triggerBtn) {
     triggerBtn.disabled = true;
-    triggerBtn.textContent = "A confirmar...";
+    triggerBtn.textContent = tr("A confirmar...");
   }
   try {
     await api(`/api/conversions/${Number(item.id)}/confirm-semi`, { method: "POST" });
@@ -1399,9 +1401,9 @@ async function confirmSemiImportantClient(item, triggerBtn, closeAfter = false) 
       const searchVal = $("#important-search-input")?.value || "";
       renderImportantExpandedList(latest, searchVal);
     }
-    showNotice("Pedido confirmado e cliente notificado com sucesso.");
+    showNotice(tr("Pedido confirmado e cliente notificado com sucesso."));
   } catch (err) {
-    showNotice(err.message || "Não foi possível confirmar o pedido.", true);
+    showNotice(err.message || tr("Não foi possível confirmar o pedido."), true);
     if (triggerBtn) {
       triggerBtn.disabled = false;
       triggerBtn.textContent = origText;
@@ -1411,6 +1413,7 @@ async function confirmSemiImportantClient(item, triggerBtn, closeAfter = false) 
 
 async function deleteImportantClient(item, triggerBtn, closeAfter = false) {
   if (!item || !item.id) return;
+  const tr = window.t || ((s) => s);
   if (!confirm(`Apagar ${item.name || item.contact_key || "este cliente"} da lista?`)) return;
   if (triggerBtn) triggerBtn.disabled = true;
   try {
@@ -1423,14 +1426,15 @@ async function deleteImportantClient(item, triggerBtn, closeAfter = false) {
       const searchVal = $("#important-search-input")?.value || "";
       renderImportantExpandedList(latest, searchVal);
     }
-    showNotice("Registo apagado com sucesso.");
+    showNotice(tr("Registo apagado com sucesso."));
   } catch (err) {
-    showNotice(err.message || "Não foi possível apagar o registo.", true);
+    showNotice(err.message || tr("Não foi possível apagar o registo."), true);
     if (triggerBtn) triggerBtn.disabled = false;
   }
 }
 
 function createImportantClientElement(item) {
+  const tr = window.t || ((s) => s);
   const rect = document.createElement("div");
   rect.className = "important-client-rect";
   rect.setAttribute("role", "button");
@@ -1438,7 +1442,7 @@ function createImportantClientElement(item) {
 
   const reqType = String(item.request_type || "").toLowerCase();
   const isPurchase = reqType === "purchase" || reqType === "compra";
-  const typeLabel = isPurchase ? "Compra" : "Agendamento";
+  const typeLabel = isPurchase ? tr("Compra") : tr("Agendamento");
   const isSemiPending =
     (dashboardCacheData?.automation_level || "semi") === "semi" &&
     (item.status === "pending" || item.status === "validating");
@@ -1446,9 +1450,9 @@ function createImportantClientElement(item) {
   const info = document.createElement("div");
   info.className = "important-client-info";
   info.innerHTML = `
-    <span class="important-client-name">${escapeHtml(item.name || item.contact_key || "Cliente")}</span>
-    <span class="important-type-pill ${isPurchase ? "purchase" : ""}">${typeLabel}</span>
-    ${isSemiPending ? '<span class="important-pending-pill">Por confirmar</span>' : ""}
+    <span class="important-client-name">${escapeHtml(item.name || item.contact_key || tr("Cliente"))}</span>
+    <span class="important-type-pill ${isPurchase ? "purchase" : ""}">${escapeHtml(typeLabel)}</span>
+    ${isSemiPending ? `<span class="important-pending-pill">${escapeHtml(tr("Por confirmar"))}</span>` : ""}
   `;
 
   const actions = document.createElement("div");
@@ -1458,7 +1462,7 @@ function createImportantClientElement(item) {
     const confirmBtn = document.createElement("button");
     confirmBtn.type = "button";
     confirmBtn.className = "btn primary xs";
-    confirmBtn.textContent = "Confirmar";
+    confirmBtn.textContent = tr("Confirmar");
     confirmBtn.addEventListener("click", e => {
       e.stopPropagation();
       confirmSemiImportantClient(item, confirmBtn, false);
@@ -1467,7 +1471,7 @@ function createImportantClientElement(item) {
     const rejectBtn = document.createElement("button");
     rejectBtn.type = "button";
     rejectBtn.className = "btn outline xs danger";
-    rejectBtn.textContent = "Não confirmar";
+    rejectBtn.textContent = tr("Não confirmar");
     rejectBtn.addEventListener("click", e => {
       e.stopPropagation();
       cancelImportantClient(item, rejectBtn, false);
@@ -1477,7 +1481,7 @@ function createImportantClientElement(item) {
     const remindBtn = document.createElement("button");
     remindBtn.type = "button";
     remindBtn.className = "btn outline xs";
-    remindBtn.textContent = "Lembrar com IA";
+    remindBtn.textContent = tr("Lembrar com IA");
     remindBtn.addEventListener("click", e => {
       e.stopPropagation();
       remindImportantClient(item, remindBtn);
@@ -1486,7 +1490,7 @@ function createImportantClientElement(item) {
     const unbookBtn = document.createElement("button");
     unbookBtn.type = "button";
     unbookBtn.className = "btn outline xs danger";
-    unbookBtn.textContent = "Desmarcar";
+    unbookBtn.textContent = tr("Desmarcar");
     unbookBtn.addEventListener("click", e => {
       e.stopPropagation();
       cancelImportantClient(item, unbookBtn, false);
@@ -1497,8 +1501,8 @@ function createImportantClientElement(item) {
   const trashBtn = document.createElement("button");
   trashBtn.type = "button";
   trashBtn.className = "btn-important-trash";
-  trashBtn.title = "Apagar";
-  trashBtn.setAttribute("aria-label", `Apagar ${item.name || item.contact_key || "cliente"}`);
+  trashBtn.title = tr("Apagar");
+  trashBtn.setAttribute("aria-label", tr(`Apagar ${item.name || item.contact_key || tr("Cliente")}`));
   trashBtn.innerHTML = `<svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
   trashBtn.addEventListener("click", e => {
     e.stopPropagation();
@@ -1519,6 +1523,7 @@ function createImportantClientElement(item) {
 }
 
 function renderImportantExpandedList(items, filterText = "") {
+  const tr = window.t || ((s) => s);
   const container = $("#important-expanded-list");
   if (!container) return;
   const query = String(filterText || "").trim().toLowerCase();
@@ -1532,8 +1537,8 @@ function renderImportantExpandedList(items, filterText = "") {
   if (!filtered.length) {
     container.className = "empty";
     container.textContent = query
-      ? "Nenhum cliente encontrado para esta pesquisa."
-      : "Nenhum cliente com intenção detectada.";
+      ? tr("Nenhum cliente encontrado para esta pesquisa.")
+      : tr("Nenhum cliente com intenção detectada.");
     return;
   }
 
@@ -1545,21 +1550,22 @@ function renderImportantExpandedList(items, filterText = "") {
 }
 
 function openExpandedImportantModal() {
+  const tr = window.t || ((s) => s);
   const items = Array.isArray(dashboardCacheData?.important_items) ? dashboardCacheData.important_items : [];
   openModal(`
     <div class="expanded-header">
       <div class="expanded-header-left">
-        <div class="expanded-header-kbadge"><span class="expanded-header-kbadge-dot"></span>IMPORTANTE (${items.length})</div>
-        <h2 class="expanded-header-title" id="expanded-modal-title">Clientes Importantes</h2>
+        <div class="expanded-header-kbadge"><span class="expanded-header-kbadge-dot"></span>${escapeHtml(tr(`IMPORTANTE (${items.length})`))}</div>
+        <h2 class="expanded-header-title" id="expanded-modal-title">${escapeHtml(tr("Clientes Importantes"))}</h2>
       </div>
       <button class="expanded-close" id="modal-close-btn">&times;</button>
     </div>
     <div class="expanded-body">
-      <input type="search" id="important-search-input" class="important-expanded-search" placeholder="Pesquisar cliente por nome, e-mail ou mensagem..." autocomplete="off">
+      <input type="search" id="important-search-input" class="important-expanded-search" placeholder="${escapeHtml(tr("Pesquisar cliente por nome, e-mail ou mensagem..."))}" autocomplete="off">
       <div id="important-expanded-list"></div>
     </div>
     <div class="expanded-footer" style="justify-content:flex-end;">
-      <button class="btn primary" id="modal-done-btn">Fechar</button>
+      <button class="btn primary" id="modal-done-btn">${escapeHtml(tr("Fechar"))}</button>
     </div>
   `);
   const shell = $("#expanded-card-content");
@@ -1585,6 +1591,7 @@ $("#btn-expand-important")?.addEventListener("click", openExpandedImportantModal
 
 async function cancelImportantClient(item, triggerBtn, closeAfter = false) {
   if (!item || !item.id) return;
+  const tr = window.t || ((s) => s);
   if (!confirm(`Desmarcar o registo de ${item.name || item.contact_key || "este cliente"}?`)) return;
   if (triggerBtn) triggerBtn.disabled = true;
   try {
@@ -1597,22 +1604,23 @@ async function cancelImportantClient(item, triggerBtn, closeAfter = false) {
       const searchVal = $("#important-search-input")?.value || "";
       renderImportantExpandedList(latest, searchVal);
     }
-    showNotice("Desmarcação efetuada com sucesso.");
+    showNotice(tr("Desmarcação efetuada com sucesso."));
   } catch (err) {
-    showNotice(err.message || "Não foi possível desmarcar.", true);
+    showNotice(err.message || tr("Não foi possível desmarcar."), true);
     if (triggerBtn) triggerBtn.disabled = false;
   }
 }
 
 function openImportantMessageModal(item) {
   if (!item) return;
+  const tr = window.t || ((s) => s);
   $("#expanded-card-content")?.classList.remove("important-expanded-shell");
   const reqType = String(item.request_type || "").toLowerCase();
   const isPurchase = reqType === "purchase" || reqType === "compra";
-  const badgeLabel = isPurchase ? "ETAPA FINAL DE COMPRA" : "INTENÇÃO DE AGENDAMENTO";
-  const clientName = item.name || item.contact_key || "Cliente";
+  const badgeLabel = isPurchase ? tr("ETAPA FINAL DE COMPRA") : tr("INTENÇÃO DE AGENDAMENTO");
+  const clientName = item.name || item.contact_key || tr("Cliente");
   const contactEmail = item.contact_key || "";
-  const messageText = item.message || "Intenção importante detectada pela IA.";
+  const messageText = item.message || tr("Intenção importante detectada pela IA.");
 
   const isSemiPending =
     (dashboardCacheData?.automation_level || "semi") === "semi" &&
@@ -1621,7 +1629,7 @@ function openImportantMessageModal(item) {
   openModal(`
     <div class="expanded-header">
       <div class="expanded-header-left">
-        <div class="expanded-header-kbadge"><span class="expanded-header-kbadge-dot"></span>${badgeLabel}${isSemiPending ? " · POR CONFIRMAR" : ""}</div>
+        <div class="expanded-header-kbadge"><span class="expanded-header-kbadge-dot"></span>${escapeHtml(badgeLabel)}${isSemiPending ? ` · ${escapeHtml(tr("POR CONFIRMAR"))}` : ""}</div>
         <h2 class="expanded-header-title" id="expanded-modal-title">${escapeHtml(clientName)}</h2>
       </div>
       <button class="expanded-close" id="modal-close-btn">&times;</button>
@@ -1634,18 +1642,18 @@ function openImportantMessageModal(item) {
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         ${
           isSemiPending
-            ? `<button class="btn primary small" id="modal-semi-confirm-btn">Confirmar</button>
-               <button class="btn outline small danger" id="modal-unbook-btn">Não confirmar</button>`
-            : `<button class="btn outline small" id="modal-remind-ai-btn">Lembrar com IA</button>
-               <button class="btn outline small danger" id="modal-unbook-btn">Desmarcar</button>`
+            ? `<button class="btn primary small" id="modal-semi-confirm-btn">${escapeHtml(tr("Confirmar"))}</button>
+               <button class="btn outline small danger" id="modal-unbook-btn">${escapeHtml(tr("Não confirmar"))}</button>`
+            : `<button class="btn outline small" id="modal-remind-ai-btn">${escapeHtml(tr("Lembrar com IA"))}</button>
+               <button class="btn outline small danger" id="modal-unbook-btn">${escapeHtml(tr("Desmarcar"))}</button>`
         }
-        <button class="btn-important-trash" id="modal-trash-btn" title="Apagar" aria-label="Apagar">
+        <button class="btn-important-trash" id="modal-trash-btn" title="${escapeHtml(tr("Apagar"))}" aria-label="${escapeHtml(tr("Apagar"))}">
           <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
         </button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn outline" id="modal-done-btn">Fechar</button>
-        <button class="btn primary" id="modal-view-conversation-btn">Ver toda a conversa</button>
+        <button class="btn outline" id="modal-done-btn">${escapeHtml(tr("Fechar"))}</button>
+        <button class="btn primary" id="modal-view-conversation-btn">${escapeHtml(tr("Ver toda a conversa"))}</button>
       </div>
     </div>
   `);
@@ -1668,7 +1676,7 @@ async function openImportantConversation(contactId) {
     await loadContacts();
   }
   if (!contactsCache.some(contact => Number(contact.id) === id)) {
-    showNotice("Não foi possível encontrar a conversa deste cliente.", true);
+    showNotice((window.t || ((s) => s))("Não foi possível encontrar a conversa deste cliente."), true);
     return;
   }
 
@@ -1880,7 +1888,7 @@ function renderDashboardData(d) {
   if (importantList) {
     if (!importantItems.length) {
       importantList.className = "empty";
-      importantList.textContent = "Nenhum cliente com intenção detectada.";
+      importantList.textContent = (window.t || ((s) => s))("Nenhum cliente com intenção detectada.");
     } else {
       importantList.className = "important-list";
       importantList.innerHTML = "";
@@ -2050,7 +2058,7 @@ async function openBookingConversation(contactId) {
     await loadContacts();
   }
   if (!contactsCache.some(contact => Number(contact.id) === id)) {
-    showNotice("Não foi possível encontrar a conversa deste cliente.", true);
+    showNotice((window.t || ((s) => s))("Não foi possível encontrar a conversa deste cliente."), true);
     return;
   }
 
@@ -2342,6 +2350,53 @@ function formatContactTime(raw) {
   return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
 }
 
+const READ_CONTACTS_STORAGE_KEY = "drexier_read_contacts_v1";
+
+function getReadContactsMap() {
+  try {
+    const raw = localStorage.getItem(READ_CONTACTS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function getContactReadSignature(contact) {
+  if (!contact) return "";
+  return `${contact.last_message_at || ""}|${contact.last_message || ""}`;
+}
+
+function isContactUnread(contact) {
+  if (!contact || !contact.last_message) return false;
+  if (contact.last_message_by_owner) return false;
+  const map = getReadContactsMap();
+  return map[String(contact.id)] !== getContactReadSignature(contact);
+}
+
+function markContactAsRead(contact) {
+  if (!contact || !contact.id || !contact.last_message) return;
+  const map = getReadContactsMap();
+  const sig = getContactReadSignature(contact);
+  if (map[String(contact.id)] === sig) return;
+  map[String(contact.id)] = sig;
+  try {
+    localStorage.setItem(READ_CONTACTS_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function updateNavMessagesDot(contacts) {
+  const hasUnread = (contacts || []).some(c => isContactUnread(c));
+  if (hasUnread && activePage !== "messages") {
+    $("#nav-messages-dot")?.classList.remove("hidden");
+  } else if (!hasUnread) {
+    $("#nav-messages-dot")?.classList.add("hidden");
+  }
+}
+
 function getFilteredContacts(contacts) {
   let filtered = contacts || [];
   if (contactsSearchQuery) {
@@ -2353,7 +2408,9 @@ function getFilteredContacts(contacts) {
     );
   }
   if (activeContactsFilter === "unread") {
-    filtered = filtered.filter(c => c.last_message && !c.last_message_by_owner);
+    filtered = filtered.filter(c => isContactUnread(c));
+  } else if (activeContactsFilter === "read") {
+    filtered = filtered.filter(c => !isContactUnread(c));
   }
   return filtered;
 }
@@ -2361,10 +2418,14 @@ function getFilteredContacts(contacts) {
 function updateInboxCounts(contacts) {
   const allEl = $("#inbox-count-all");
   const unreadEl = $("#inbox-count-unread");
-  const total = (contacts || []).length;
-  const unread = (contacts || []).filter(c => c.last_message && !c.last_message_by_owner).length;
+  const readEl = $("#inbox-count-read");
+  const list = contacts || [];
+  const total = list.length;
+  const unread = list.filter(c => isContactUnread(c)).length;
+  const read = total - unread;
   if (allEl) allEl.textContent = String(total);
   if (unreadEl) unreadEl.textContent = String(unread);
+  if (readEl) readEl.textContent = String(read);
 }
 
 function resetConversationCanvas() {
@@ -2435,9 +2496,7 @@ function renderContactsList(contacts) {
     return;
   }
   list.className = "contact-card-grid msg-list-v2";
-  if (contacts.length && activePage !== "messages" && contacts.some(c => c.last_message)) {
-    $("#nav-messages-dot")?.classList.remove("hidden");
-  }
+  updateNavMessagesDot(contacts);
 
   const filtered = getFilteredContacts(contacts);
   if (!filtered.length) {
@@ -2447,7 +2506,7 @@ function renderContactsList(contacts) {
 
   const fragment = document.createDocumentFragment();
   filtered.forEach(c => {
-    const isUnread = Boolean(c.last_message && !c.last_message_by_owner);
+    const isUnread = isContactUnread(c);
     const card = document.createElement("article");
     card.className = "contact-card-item";
     card.dataset.contactId = String(c.id);
@@ -2593,6 +2652,12 @@ async function openConversation(id) {
   const tr = window.t || ((s) => s);
   selectedContact = id;
   const c = contactsCache.find(x => x.id === id);
+
+  if (c) {
+    markContactAsRead(c);
+    updateInboxCounts(contactsCache);
+    updateNavMessagesDot(contactsCache);
+  }
 
   // Destacar instantaneamente sem reconstruir a lista
   $$(".contact-card-item").forEach(el => {

@@ -1958,7 +1958,39 @@
   'Nome registado:': 'Registered name:',
   'Data e Horário:': 'Date and Time:',
   'Enviámos um e-mail com os detalhes do agendamento.': 'We have sent an email with the booking details.',
-  'Ex: Délcio Mateus': 'e.g. John Doe'
+  'Ex: Délcio Mateus': 'e.g. John Doe',
+  'Importante': 'Important',
+  'Clientes com intenção de agendamento ou etapa final de compra.': 'Customers with booking intent or in the final purchase stage.',
+  'Expandir quadro Importante': 'Expand Important panel',
+  'Expandir': 'Expand',
+  'Nenhum cliente com intenção detectada.': 'No customers with detected intent.',
+  'Nenhum cliente encontrado para esta pesquisa.': 'No customers found for this search.',
+  'Clientes Importantes': 'Important Customers',
+  'Pesquisar cliente por nome, e-mail ou mensagem...': 'Search customer by name, email, or message...',
+  'Compra': 'Purchase',
+  'Por confirmar': 'Pending confirmation',
+  'Não confirmar': 'Do not confirm',
+  'Lembrar com IA': 'Remind with AI',
+  'Desmarcar': 'Remove',
+  'Remover': 'Remove',
+  'Apagar': 'Delete',
+  'A enviar...': 'Sending...',
+  'A confirmar...': 'Confirming...',
+  'Não foi possível enviar o lembrete.': 'Could not send the reminder.',
+  'Pedido confirmado e cliente notificado com sucesso.': 'Request confirmed and customer notified successfully.',
+  'Não foi possível confirmar o pedido.': 'Could not confirm the request.',
+  'Registo apagado com sucesso.': 'Record deleted successfully.',
+  'Não foi possível apagar o registo.': 'Could not delete the record.',
+  'Desmarcação efetuada com sucesso.': 'Removed successfully.',
+  'Não foi possível desmarcar.': 'Could not remove.',
+  'ETAPA FINAL DE COMPRA': 'FINAL PURCHASE STAGE',
+  'INTENÇÃO DE AGENDAMENTO': 'BOOKING INTENT',
+  'ETAPA FINAL DE COMPRA · POR CONFIRMAR': 'FINAL PURCHASE STAGE · PENDING CONFIRMATION',
+  'INTENÇÃO DE AGENDAMENTO · POR CONFIRMAR': 'BOOKING INTENT · PENDING CONFIRMATION',
+  'Intenção importante detectada pela IA.': 'Important intent detected by AI.',
+  'Ver toda a conversa': 'View full conversation',
+  'Não foi possível encontrar a conversa deste cliente.': 'Could not find this customer\'s conversation.',
+  'Lidas': 'Read'
   };
   Object.assign(translationsEn, translationsEnExtra);
 
@@ -3172,6 +3204,18 @@
       renderEn: (m) => `${m[1]} Connected`,
       matchPt: /^(.+)\s+Connected$/i,
       renderPt: (m) => `${m[1]} Conectado`
+    },
+    {
+      matchEn: /^IMPORTANTE\s*\((\d+)\)$/i,
+      renderEn: (m) => `IMPORTANT (${m[1]})`,
+      matchPt: /^IMPORTANT\s*\((\d+)\)$/i,
+      renderPt: (m) => `IMPORTANTE (${m[1]})`
+    },
+    {
+      matchEn: /^Apagar\s+(.+)$/i,
+      renderEn: (m) => `Delete ${m[1]}`,
+      matchPt: /^Delete\s+(.+)$/i,
+      renderPt: (m) => `Apagar ${m[1]}`
     },
     {
       matchEn: /^Copiado:\s*(.+)$/i,

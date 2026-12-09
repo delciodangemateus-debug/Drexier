@@ -4162,8 +4162,9 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 5px;
+  padding: 5px 8px;
+  white-space: nowrap;
   font-family: var(--font);
   font-size: 12px;
   font-weight: 600;
